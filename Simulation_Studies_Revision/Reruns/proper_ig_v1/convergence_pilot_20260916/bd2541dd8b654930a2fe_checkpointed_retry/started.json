@@ -1,0 +1,53 @@
+{
+  "job": {
+    "kind": "effect",
+    "phase": "main",
+    "setting": "B2_sweep_serial",
+    "rep": 82,
+    "spec": "structured",
+    "sigma2_shape": 2.0,
+    "sigma2_rate": 1.0,
+    "dgp": "canonical",
+    "dgp_params": {
+      "n_units": 800,
+      "num_pre_periods": 4,
+      "num_post_periods": 4,
+      "linearity_degree": 2,
+      "base_effect": 3.0,
+      "effect_type": "heterogeneous",
+      "alpha_sd": 1.0,
+      "conf_strength": 1.0,
+      "selection": "unobservable",
+      "trend_heterogeneity": 0.3,
+      "ar1_rho": 0.6,
+      "epsilon_scale": 1.0,
+      "treated_share_target": 0.5,
+      "alpha_trend": 0.0,
+      "group_trend": 0.0,
+      "het_trend": 0.0
+    },
+    "N": 800,
+    "linearity_degree": 2,
+    "id": "bd2541dd8b654930a2fe",
+    "shard": 10
+  },
+  "parent_manifest": "105ee8510f99817b132d69869167ec5a724596ed37d8094f7ae430c958ad1ccc",
+  "sampler": {
+    "num_gfr": 50,
+    "num_burnin": 2500,
+    "num_mcmc": 1000,
+    "keep_every": 5,
+    "num_chains": 3
+  },
+  "purpose": "retry of interrupted diagnostic pilot, not production",
+  "workers": 2,
+  "wall_limit_minutes": 35,
+  "dependencies": {
+    "stochtree": "0.4.4",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.18.0",
+    "scikit-learn": "1.9.0"
+  },
+  "code_sha256": "44cb76156cacde2de3752f17b0dfe083386d3c15f9db0131e8289ea4d1a48ff8"
+}

@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    "ae95bf48eea71d8a38f2",
+    "6f6f4cde84c83516c33c",
+    "bd2541dd8b654930a2fe"
+  ],
+  "sampler": {
+    "num_gfr": 50,
+    "num_burnin": 2500,
+    "num_mcmc": 1000,
+    "keep_every": 5,
+    "num_chains": 3
+  },
+  "workers": 2,
+  "wall_limit_minutes": 45,
+  "virtual_memory_limit_gib_per_worker": 6,
+  "code_sha256": "c1d51dd33020243b5fb80b0eba8dd2dc9c278d8a06fd8f6144d8395d1d94b068"
+}

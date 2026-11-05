@@ -1,0 +1,20 @@
+{
+  "chain": 1,
+  "seed": 82001,
+  "seconds": 983.8382267850029,
+  "prior": {
+    "method_version": "0.2.0-proper-ig",
+    "global_prior": {
+      "sigma2_shape": 2.0,
+      "sigma2_rate": 1.0,
+      "sample_intercept": true,
+      "intercept_prior_var": null
+    },
+    "variance_prior_scale": "standardized_outcome",
+    "outcome_std": 3.0591596518902593,
+    "outcome_mean": 0.8724005900966919,
+    "effect_by_cohort": true
+  },
+  "peak_rss_mb": 969.6015625,
+  "draws_sha256": "1470fe57c35d10ef6770061ed220902dcee3122376c0956956f186b16ea9cef7"
+}

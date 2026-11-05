@@ -1,0 +1,71 @@
+{
+  "job": {
+    "kind": "effect",
+    "phase": "main",
+    "setting": "B2_sweep_serial",
+    "rep": 9,
+    "spec": "structured",
+    "sigma2_shape": 2.0,
+    "sigma2_rate": 1.0,
+    "dgp": "canonical",
+    "dgp_params": {
+      "n_units": 100,
+      "num_pre_periods": 4,
+      "num_post_periods": 4,
+      "linearity_degree": 3,
+      "base_effect": 3.0,
+      "effect_type": "heterogeneous",
+      "alpha_sd": 1.0,
+      "conf_strength": 1.0,
+      "selection": "unobservable",
+      "trend_heterogeneity": 0.3,
+      "ar1_rho": 0.6,
+      "epsilon_scale": 1.0,
+      "treated_share_target": 0.5,
+      "alpha_trend": 0.0,
+      "group_trend": 0.0,
+      "het_trend": 0.0
+    },
+    "N": 100,
+    "linearity_degree": 3,
+    "id": "6f6f4cde84c83516c33c",
+    "shard": 41
+  },
+  "parent_manifest": "105ee8510f99817b132d69869167ec5a724596ed37d8094f7ae430c958ad1ccc",
+  "sampler": {
+    "num_gfr": 50,
+    "num_burnin": 2500,
+    "num_mcmc": 1000,
+    "keep_every": 5,
+    "num_chains": 3
+  },
+  "purpose": "diagnostic pilot only",
+  "dependencies": {
+    "stochtree": "0.4.4",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.18.0",
+    "scikit-learn": "1.9.0"
+  },
+  "selection": "worst archived ATT or noise-variance R-hat",
+  "seconds": 321.30740978899996,
+  "prior": {
+    "method_version": "0.2.0-proper-ig",
+    "global_prior": {
+      "sigma2_shape": 2.0,
+      "sigma2_rate": 1.0,
+      "sample_intercept": true,
+      "intercept_prior_var": null
+    },
+    "variance_prior_scale": "standardized_outcome",
+    "outcome_std": 3.1433771398697066,
+    "outcome_mean": 0.8021832024513366,
+    "effect_by_cohort": true
+  },
+  "peak_rss_mb": 1707.82421875,
+  "outputs": {
+    "started.json": "c1aff9dacbf5a843e2048ec2cffe0e916a7d07111f732fdf0548a6a2d9379b01",
+    "draws.npz": "869b6e8b3ae326d0fb526c349ebadda1f46f64e0e8d74050f5f4ef5da1c317da",
+    "summaries.csv": "c6c379055e82603651a940d629256d9b1ddd7f4640b9c83a32ed029585a784ea"
+  }
+}
