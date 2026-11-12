@@ -87,6 +87,24 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Generated R-benchmark panels and local summaries under the final structure
+simulation_studies/benchmarks/r_estimators/*/linearity_degree=*/
+simulation_studies/benchmarks/r_estimators/*/N=*/
+simulation_studies/benchmarks/r_estimators/*/*.csv
+simulation_studies/benchmarks/r_estimators/*/*.txt
+simulation_studies/benchmarks/r_estimators/*/*.xlsx
+simulation_studies/benchmarks/r_estimators/*/*.rds
+Old_Simulation_Studies/Dropped_Scenarios/r_estimators/*/linearity_degree=*/
+Old_Simulation_Studies/Dropped_Scenarios/r_estimators/*/N=*/
+Old_Simulation_Studies/Dropped_Scenarios/r_estimators/*/*.csv
+Old_Simulation_Studies/Dropped_Scenarios/r_estimators/*/*.txt
+Old_Simulation_Studies/Dropped_Scenarios/r_estimators/*/*.xlsx
+Old_Simulation_Studies/**/identification/
+Old_Simulation_Studies/**/identification_note.tex
+Old_Simulation_Studies/**/METRICS_NAN_FIX.md
+Old_Simulation_Studies/**/Pretrend/_retired/
+Old_Simulation_Studies/**/pretrend/_retired/
+
 # User-requested local archive for intermediate/obsolete experiments only.
 # Final paper rerun outputs and compact verified reuse remain publishable.
 /.local_experiment_archive/

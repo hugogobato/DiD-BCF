@@ -1,0 +1,5 @@
+id,setting,degree,rep,arm,seed
+PT_hold_d1_r000_X1hi,PT_hold,1,0,X1hi,20261110
+PT_hold_d1_r000_X1lo,PT_hold,1,0,X1lo,20261111
+PT_hold_d1_r000_X2hi,PT_hold,1,0,X2hi,20261112
+PT_hold_d1_r000_X2lo,PT_hold,1,0,X2lo,20261113

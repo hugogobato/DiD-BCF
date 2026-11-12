@@ -5,8 +5,8 @@ treated group on a differential path, slope 0.05 per period: detection power aga
 
 Writes CSV replications in the **R-benchmark column layout** for every
 ``linearity_degree`` to
-``R_code/PT_violation_g05_datasets/linearity_degree=<d>/iteration_<rep>.csv`` -- exactly
-the files the R estimators in ``R_code/PT_violation_g05_datasets/`` read.  The DiD-BCF and
+``benchmarks/r_estimators/pretrend_group_slope_005/linearity_degree=<d>/iteration_<rep>.csv`` -- exactly
+the files the R estimators in ``benchmarks/r_estimators/pretrend_group_slope_005/`` read.  The DiD-BCF and
 OLS notebooks regenerate identical (seeded) data in-memory, so this step is only
 needed for the R benchmarks (or any external tool).
 
@@ -14,8 +14,8 @@ Panel: N=200, 4 pre + 4 post periods (override with the engine if needed).
 
 Examples
 --------
-    python DGPs/data_creation_PT_violation_g05.py --reps 100 --jobs 8
-    python DGPs/data_creation_PT_violation_g05.py --all-N        # sweep scenarios only
+    python data_generating_processes/dgp_pretrend_group_slope_005.py --reps 100 --jobs 8
+    python data_generating_processes/dgp_pretrend_group_slope_005.py --all-N        # sweep scenarios only
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ GEN = {"canonical": generate_canonical_did,
        "staggered": generate_staggered_did}["canonical"]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_ROOT = os.path.join(ROOT, "R_code", SCENARIO + "_datasets")
+OUT_ROOT = os.path.join(ROOT, "benchmarks", "r_estimators", "pretrend_group_slope_005")
 
 
 def _write_one(params, N, d, rep, out_dir):

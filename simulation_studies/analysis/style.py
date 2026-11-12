@@ -15,16 +15,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-METHOD_ORDER = ["plain", "corrected", "twfe", "did_dr", "did2s",
+METHOD_ORDER = ["plain", "twfe", "did_dr", "did2s",
                 "doubleml", "synthdid", "wang"]
-COLOR = {"plain": "#2a78d6", "corrected": "#eb6834", "twfe": "#e34948",
+COLOR = {"plain": "#2a78d6", "twfe": "#e34948",
          "did_dr": "#1baf7a", "did2s": "#eda100", "doubleml": "#e87ba4",
          "synthdid": "#008300", "wang": "#4a3aa7"}
-MARKER = {"plain": "o", "corrected": "s", "twfe": "X", "did_dr": "^",
+MARKER = {"plain": "o", "twfe": "X", "did_dr": "^",
           "did2s": "v", "doubleml": "D", "synthdid": "P", "wang": "*"}
-DASH = {"plain": "-", "corrected": "-", "twfe": "--", "did_dr": "-.",
+DASH = {"plain": "-", "twfe": "--", "did_dr": "-.",
         "did2s": ":", "doubleml": "--", "synthdid": "-.", "wang": "-"}
-LABEL = {"plain": "DiD-BCF (plain)", "corrected": "DiD-BCF (corrected)",
+LABEL = {"plain": "DiD-BCF",
          "twfe": "TWFE", "did_dr": "Callaway--Sant'Anna",
          "did2s": "Gardner (did2s)", "doubleml": "DoubleML DR-DiD",
          "synthdid": "Synthetic DiD", "wang": "grf-DiD (Wang)"}
@@ -44,7 +44,17 @@ PLAINLABEL = {k: v.replace("--", "-") for k, v in LABEL.items()}
 SCEN_ORDER = ["B1_baseline", "B1_strong_confounder", "B1_serial_corr",
               "B1_selection_obs", "B1_null", "B2_sweep", "B2_sweep_serial",
               "D_staggered", "D_contamination"]
-SCEN_TEX = {s: s.replace("_", r"\_") for s in SCEN_ORDER}
+SCEN_TEX = {
+    "B1_baseline": "Canonical: baseline",
+    "B1_strong_confounder": "Canonical: strong confounder",
+    "B1_serial_corr": "Canonical: serial correlation",
+    "B1_selection_obs": "Canonical: selection on observables",
+    "B1_null": "Sharp null",
+    "B2_sweep": "Sample-size sweep: independent errors",
+    "B2_sweep_serial": "Sample-size sweep: AR(1) serial correlation",
+    "D_staggered": "Staggered adoption (baseline dynamics)",
+    "D_contamination": "Staggered adoption (amplified dynamics)",
+}
 
 RC = {
     "figure.dpi": 140, "savefig.dpi": 140, "font.size": 9,

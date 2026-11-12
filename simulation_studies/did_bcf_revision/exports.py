@@ -1,6 +1,6 @@
 """Convert a revision panel to the column layout the R benchmark scripts expect.
 
-The R estimators in ``R_code/`` (Callaway-Sant'Anna ``did``, ``did2s``,
+The R estimators in ``benchmarks/r_estimators/`` (Callaway-Sant'Anna ``did``, ``did2s``,
 ``DoubleML``, ``synthdid``) read CSVs with the *original* study's column names::
 
     Y, time, unit_id, first_treat_period, X_1..X_5, CATE,
@@ -14,7 +14,7 @@ it to 0, the convention ``did::att_gt`` uses for the never-treated group.
 
 ``pt_slope`` travels with the panel for the same reason ``CATE`` does: it is a
 **truth** column, not an estimator input.  The pre-trend benchmarks
-(``R_code/PT_*_datasets/*_pretrend.R``) need the realised treated-minus-control
+(``benchmarks/r_estimators/pretrend_*/*_pretrend.R``) need the realised treated-minus-control
 differential slope to fill the ``true`` column, and it must be the *same*
 realisation ``did_bcf_revision.pretrend.true_pretrend`` uses, otherwise the
 Bayesian diagnostic and the benchmarks are scored against different targets.  It

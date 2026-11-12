@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Regenerate the per-scenario simulation tree from templates.
 
-The revision mirrors the original ``Simulation_Studies/`` layout: **one file per
-model, per DGP (scenario), per linearity_degree**.  Rather than hand-maintain
-~90 near-identical files, this script emits them from a single source of truth
+Generates one file per model, per active DGP scenario (using manuscript-based
+filename slugs from :data:`did_bcf_revision.config.SCENARIO_SLUGS`), and per
+linearity degree from a single source of truth
 (:func:`did_bcf_revision.config.all_experiments`):
 
-* ``DGPs/data_creation_<scenario>.py``                  (one per scenario)
-* ``DiD_BCF/DiD_BCF_<scenario>_lin_<d>.ipynb``          (scenario x linearity)
-* ``TWFE/OLS_<scenario>_lin_<d>.ipynb``                 (scenario x linearity)
-* ``R_code/<scenario>_datasets/{did_dr_new,did2s,DoubleML_did,synthdid}.R``
+* ``data_generating_processes/dgp_<slug>.py``         (one per scenario)
+* ``benchmarks/twfe/twfe_<slug>_d<d>.ipynb``          (scenario x linearity, non-PT)
+* ``benchmarks/r_estimators/<slug>/*.R``              (R benchmark & pre-trend scripts)
+
+Superseded manual Colab notebooks (``DiD_BCF_*.ipynb`` and ``Pretrend_*.ipynb``)
+are archived under ``Old_Simulation_Studies/Revision_Proper_Prior_and_Pretrend/``;
+pass ``--include-legacy`` only if you intentionally want to emit them locally.
 
 Run from anywhere::
 
@@ -73,23 +76,23 @@ def _notebook(cells: list) -> dict:
 # Templates
 # --------------------------------------------------------------------------- #
 DATA_CREATION_TMPL = '''#!/usr/bin/env python3
-"""DGP: __SCEN__  (workstream __WS__, __DGPHUMAN__).
+"""DGP: __SCEN__  (slug: __SLUG__, workstream __WS__, __DGPHUMAN__).
 
 __NOTE__
 
 Writes CSV replications in the **R-benchmark column layout** for every
 ``linearity_degree`` to
-``R_code/__SCEN___datasets/linearity_degree=<d>/iteration_<rep>.csv`` -- exactly
-the files the R estimators in ``R_code/__SCEN___datasets/`` read.  The DiD-BCF and
-OLS notebooks regenerate identical (seeded) data in-memory, so this step is only
+``benchmarks/r_estimators/__SLUG__/linearity_degree=<d>/iteration_<rep>.csv`` -- exactly
+the files the R estimators in ``benchmarks/r_estimators/__SLUG__/`` read.  The DiD-BCF
+and TWFE notebooks regenerate identical (seeded) data in-memory, so this step is only
 needed for the R benchmarks (or any external tool).
 
 Panel: N=200, 4 pre + 4 post periods (override with the engine if needed).
 
 Examples
 --------
-    python DGPs/data_creation___SCEN__.py --reps 100 --jobs 8
-    python DGPs/data_creation___SCEN__.py --all-N        # sweep scenarios only
+    python data_generating_processes/dgp___SLUG__.py --reps 100 --jobs 8
+    python data_generating_processes/dgp___SLUG__.py --all-N        # sweep scenarios only
 """
 
 from __future__ import annotations
@@ -100,16 +103,17 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from did_bcf_revision.config import BASE_N, get_experiment, degrees_for
+from did_bcf_revision.config import BASE_N, get_experiment, degrees_for, slug_of
 from did_bcf_revision.dgps import generate_canonical_did, generate_staggered_did
 from did_bcf_revision.exports import to_r_frame
 
 SCENARIO = "__SCEN__"
+SLUG = slug_of(SCENARIO)
 GEN = {"canonical": generate_canonical_did,
        "staggered": generate_staggered_did}["__DGP__"]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_ROOT = os.path.join(ROOT, "R_code", SCENARIO + "_datasets")
+OUT_ROOT = os.path.join(ROOT, "benchmarks", "r_estimators", SLUG)
 
 
 def _write_one(params, N, d, rep, out_dir):
@@ -166,10 +170,10 @@ BOOTSTRAP = """import os, sys
 # --- Locate the DiD-BCF engine ------------------------------------------------
 # So you can upload just THIS notebook to Colab and Run all. Resolution order:
 #   1. `did_bcf_revision` already importable;
-#   2. running inside a repo checkout (the parent folder holds the package);
+#   2. running inside a repo checkout (an ancestor holds `did_bcf_revision`);
 #   3. otherwise clone https://github.com/hugogobato/DiD-BCF and use it.
 REPO_URL = "https://github.com/hugogobato/DiD-BCF.git"
-ENGINE_SUBDIR = os.path.join("DiD-BCF", "Simulation_Studies_Revision")
+ENGINE_SUBDIR = os.path.join("DiD-BCF", "simulation_studies")
 
 def _locate_root():
     try:
@@ -177,9 +181,11 @@ def _locate_root():
         return os.path.dirname(os.path.dirname(did_bcf_revision.__file__))
     except Exception:
         pass
-    parent = os.path.abspath(os.path.join(os.getcwd(), ".."))
-    if os.path.isdir(os.path.join(parent, "did_bcf_revision")):
-        return parent
+    cur = os.path.abspath(os.getcwd())
+    for _ in range(4):
+        if os.path.isdir(os.path.join(cur, "did_bcf_revision")):
+            return cur
+        cur = os.path.dirname(cur)
     if not os.path.isdir("DiD-BCF"):
         import subprocess
         subprocess.run(["git", "clone", "--depth", "1", REPO_URL], check=True)
@@ -448,11 +454,12 @@ def r_script(script: str, scen: str, dgp: str, reference: dict | None = None) ->
     is replaced rather than a fixed pair of sentences.
     """
     ref = (reference or R_REFERENCE)[dgp]
-    path = os.path.join(ROOT, "R_code", f"{ref}_datasets", script)
+    ref_slug = cfg.slug_of(ref)
+    path = os.path.join(ROOT, "benchmarks", "r_estimators", ref_slug, script)
     with open(path) as fh:
         src = fh.read()
     if f'SETTING <- "{ref}"' not in src:
-        raise RuntimeError(f"{ref}/{script} has no SETTING <- \"{ref}\" line; "
+        raise RuntimeError(f"{ref_slug}/{script} has no SETTING <- \"{ref}\" line; "
                            "the reference script changed shape.")
     return src.replace(f'"{ref}"', f'"{scen}"')
 
@@ -519,35 +526,39 @@ def main():
     ap.add_argument("--force", action="store_true",
                     help="regenerate notebooks even if they carry execution "
                          "outputs (this DESTROYS the record of that run)")
+    ap.add_argument("--include-legacy", action="store_true",
+                    help="also emit superseded DiD_BCF_*.ipynb and Pretrend_*.ipynb "
+                         "notebooks (archived under Old_Simulation_Studies/)")
     args = ap.parse_args()
     force = args.force
 
     exps = cfg.all_experiments()
-    dgps_dir = os.path.join(ROOT, "DGPs")
-    bcf_dir = os.path.join(ROOT, "DiD_BCF")
-    ols_dir = os.path.join(ROOT, "TWFE")
-    rcode_dir = os.path.join(ROOT, "R_code")
-    pt_dir = os.path.join(ROOT, "Pretrend")
-    for dd in (dgps_dir, bcf_dir, ols_dir, rcode_dir, pt_dir):
-        os.makedirs(dd, exist_ok=True)
+    dgps_dir = os.path.join(ROOT, "data_generating_processes")
+    ols_dir = os.path.join(ROOT, "benchmarks", "twfe")
+    rcode_dir = os.path.join(ROOT, "benchmarks", "r_estimators")
+    os.makedirs(dgps_dir, exist_ok=True)
+    os.makedirs(ols_dir, exist_ok=True)
+    os.makedirs(rcode_dir, exist_ok=True)
+    if args.include_legacy:
+        bcf_dir = os.path.join(ROOT, "DiD_BCF")
+        pt_dir = os.path.join(ROOT, "Pretrend")
+        os.makedirs(bcf_dir, exist_ok=True)
+        os.makedirs(pt_dir, exist_ok=True)
 
     n_data = n_bcf = n_ols = n_r = n_pt = 0
     for e in exps:
-        ctx = dict(SCEN=e.name, WS=e.workstream, DGP=e.dgp,
+        slug = cfg.slug_of(e.name)
+        ctx = dict(SCEN=e.name, SLUG=slug, WS=e.workstream, DGP=e.dgp,
                    DGPHUMAN=DGP_HUMAN[e.dgp], NOTE=e.note, REPS=e.reps)
 
-        # Workstream PT has its own driver (the unconstrained diagnostic fit),
-        # so it gets its own notebook family and none of the DiD-BCF/OLS
-        # estimation-model scaffolding.  It DOES get the data-creation script
-        # and a benchmark R family: the Colab pre-trend notebooks regenerate the
-        # seeded panels through DGPs/data_creation_<scen>.py exactly as the
-        # B1/D ones do, and the five benchmark pre-trend tests read them.
+        # Workstream PT has its own diagnostic driver and R benchmark scripts.
+        # Active DGP script + R pre-trend scripts use the manuscript-based slug.
         if e.workstream == "PT":
-            with open(os.path.join(dgps_dir, f"data_creation_{e.name}.py"), "w") as f:
+            with open(os.path.join(dgps_dir, f"dgp_{slug}.py"), "w") as f:
                 f.write(sub(DATA_CREATION_TMPL, **ctx))
             n_data += 1
 
-            sdir = os.path.join(rcode_dir, f"{e.name}_datasets")
+            sdir = os.path.join(rcode_dir, slug)
             os.makedirs(sdir, exist_ok=True)
             if e.name not in PT_R_REFERENCE.values():
                 for fname in PT_R_FILES:
@@ -555,47 +566,47 @@ def main():
                         f.write(r_script(fname, e.name, e.dgp, PT_R_REFERENCE))
                     n_r += 1
 
-            for d in cfg.degrees_for("PT"):
-                # The constrained refit that measures the violation's cost is
-                # only worth its doubled MCMC bill at the headline degree.
-                c = dict(ctx, LIN=d, WITHATT="True" if d == 1 else "False")
-                cells = [_cell("markdown", sub(PT_MD, **c)),
-                         _cell("code", sub(PT_PIP, **c)),
-                         _cell("code", sub(PT_SETUP, **c)),
-                         _cell("code", sub(PT_RUN, **c)),
-                         _cell("code", sub(PT_METRICS, **c)),
-                         _cell("markdown", sub(PT_SUB_MD, **c)),
-                         _cell("code", sub(PT_SUB, **c)),
-                         _cell("markdown", sub(PT_SUBC_MD, **c)),
-                         _cell("code", sub(PT_SUBC, **c))]
-                n_pt += write_notebook(
-                    os.path.join(pt_dir, f"Pretrend_{e.name}_lin_{d}.ipynb"),
-                    cells, force)
+            if args.include_legacy:
+                for d in cfg.degrees_for("PT"):
+                    c = dict(ctx, LIN=d, WITHATT="True" if d == 1 else "False")
+                    cells = [_cell("markdown", sub(PT_MD, **c)),
+                             _cell("code", sub(PT_PIP, **c)),
+                             _cell("code", sub(PT_SETUP, **c)),
+                             _cell("code", sub(PT_RUN, **c)),
+                             _cell("code", sub(PT_METRICS, **c)),
+                             _cell("markdown", sub(PT_SUB_MD, **c)),
+                             _cell("code", sub(PT_SUB, **c)),
+                             _cell("markdown", sub(PT_SUBC_MD, **c)),
+                             _cell("code", sub(PT_SUBC, **c))]
+                    n_pt += write_notebook(
+                        os.path.join(pt_dir, f"Pretrend_{e.name}_lin_{d}.ipynb"),
+                        cells, force)
             continue
 
         # 1) data-creation script
-        with open(os.path.join(dgps_dir, f"data_creation_{e.name}.py"), "w") as f:
+        with open(os.path.join(dgps_dir, f"dgp_{slug}.py"), "w") as f:
             f.write(sub(DATA_CREATION_TMPL, **ctx))
         n_data += 1
 
         # 2) notebooks (one per linearity degree)
         for d in cfg.degrees_for(e.workstream):
             c = dict(ctx, LIN=d)
-            bcf_cells = [
-                _cell("markdown", sub(BCF_MD, **c)),
-                _cell("code", sub(BCF_PIP, **c)),
-                _cell("code", sub(BCF_SETUP, **c)),
-                _cell("code", sub(BCF_RUN, **c)),
-                _cell("code", sub(BCF_METRICS, **c)),
-                _cell("markdown", sub(BCF_SURFACE_MD, **c)),
-                _cell("code", sub(BCF_SURFACE, **c)),
-            ]
-            if e.dgp == "staggered":
-                bcf_cells += [_cell("markdown", sub(BCF_GB_MD, **c)),
-                              _cell("code", sub(BCF_GB, **c))]
-            n_bcf += write_notebook(
-                os.path.join(bcf_dir, f"DiD_BCF_{e.name}_lin_{d}.ipynb"),
-                bcf_cells, force)
+            if args.include_legacy:
+                bcf_cells = [
+                    _cell("markdown", sub(BCF_MD, **c)),
+                    _cell("code", sub(BCF_PIP, **c)),
+                    _cell("code", sub(BCF_SETUP, **c)),
+                    _cell("code", sub(BCF_RUN, **c)),
+                    _cell("code", sub(BCF_METRICS, **c)),
+                    _cell("markdown", sub(BCF_SURFACE_MD, **c)),
+                    _cell("code", sub(BCF_SURFACE, **c)),
+                ]
+                if e.dgp == "staggered":
+                    bcf_cells += [_cell("markdown", sub(BCF_GB_MD, **c)),
+                                  _cell("code", sub(BCF_GB, **c))]
+                n_bcf += write_notebook(
+                    os.path.join(bcf_dir, f"DiD_BCF_{e.name}_lin_{d}.ipynb"),
+                    bcf_cells, force)
 
             ols_cells = [
                 _cell("markdown", sub(OLS_MD, **c)),
@@ -604,13 +615,13 @@ def main():
                 _cell("code", sub(OLS_METRICS, **c)),
             ]
             n_ols += write_notebook(
-                os.path.join(ols_dir, f"OLS_{e.name}_lin_{d}.ipynb"),
+                os.path.join(ols_dir, f"twfe_{slug}_d{d}.ipynb"),
                 ols_cells, force)
 
         # 3) R benchmark scripts, retargeted from the reference scenario.
         #    The reference scenario is its own source of truth and is skipped,
         #    so re-running this can never rewrite the scripts it copies from.
-        sdir = os.path.join(rcode_dir, f"{e.name}_datasets")
+        sdir = os.path.join(rcode_dir, slug)
         os.makedirs(sdir, exist_ok=True)
         if e.name in R_REFERENCE.values():
             continue
@@ -620,11 +631,12 @@ def main():
             n_r += 1
 
     print(f"scenarios: {len(exps)}")
-    print(f"data_creation scripts: {n_data}")
-    print(f"DiD_BCF notebooks:     {n_bcf}")
-    print(f"OLS notebooks:         {n_ols}")
-    print(f"Pretrend notebooks:    {n_pt}")
-    print(f"R scripts:             {n_r}")
+    print(f"dgp scripts:       {n_data}")
+    print(f"TWFE notebooks:    {n_ols}")
+    print(f"R scripts:         {n_r}")
+    if args.include_legacy:
+        print(f"legacy DiD_BCF:    {n_bcf}")
+        print(f"legacy Pretrend:   {n_pt}")
 
 
 if __name__ == "__main__":

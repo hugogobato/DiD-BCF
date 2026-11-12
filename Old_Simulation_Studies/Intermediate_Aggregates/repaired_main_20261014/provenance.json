@@ -1,14 +1,14 @@
 {
   "status": "PASS",
-  "main_fits": 5100,
-  "main_cells": 48,
+  "main_fits": 5400,
+  "main_cells": 51,
   "repaired_policy": "GFR50, burn-in0, retained500, thinning5, three chains, IG(2,1)",
   "historical_aggregated_unchanged": {
-    "metrics_all.csv": "22e59773b2efec81a73cdff8b531f064cea2aec89faf36a43b8413e062ad8445",
-    "surface_all.csv": "78606adc899fd77981b03e1be0434c2a5050a6c3580e8d7ac938b117f129684d",
-    "sqrtn_all.csv": "e67ec659dd940cbb4c3a501e808f87686a53e32a3f026157aefdb1e2e0570cf3",
-    "coverage_grid.csv": "9efc6d65869b4e1c592e06e535fdbc13fb0324cd5dc6bfd4d2259e33c85f916a",
-    "all_summaries.csv.gz": "2bebb54db07eaf469c1295ababaa1a6bc621a7b8ee5fb01021425105a4742857"
+    "metrics_all.csv": "0b6e8adfcc78967834b5fd6f9a0158f4d8fa0d98114c0dc553d3ecb89bf37f5d",
+    "surface_all.csv": "e1d0393d422e00318e0c7afc4fac5fd31bb23da963db5db1fd875ac9649ad20d",
+    "sqrtn_all.csv": "53ed0d9587698bdccee6ebc42ae6e1dfc4b8d43f11d32fdae595b938b8063668",
+    "coverage_grid.csv": "7f7e62765f08a21632da9b2f52701d05e632eece6beb065b4e8601a8f9982fa2",
+    "all_summaries.csv.gz": "947967a20fa498e98bcac211ebc8748afa159cef3eeadb468aaaf9785df30b43"
   },
   "source_manifest_hash": "b93afa87d50e9b20492d40a981d15defdebe0d4562a52289be01505b01b47ac5",
   "source_hashes": {
@@ -18,15 +18,33 @@
     "surface_metrics.csv": "2449df2b328b23399fe3ddc70874d369161e5e792e0f8dd745f602a13897a3b6"
   },
   "outputs": {
-    "surface_all.csv": "663d7330dd3cfaf9889501bf28b0f7770bc1d1c3e6477b9562ff6780f78844f3",
-    "sqrtn_all.csv": "5a117abee7b80352263d436454e68a887cdb96daa1313d8f2414c375cae83c51",
-    "main_scalar_metrics.csv": "abb3277aa9be15b23bfe3f5e2e001055c70b88cf6515235081248baa7c835796",
-    "metrics_all.csv": "d9e1fb3b3c36525dd0f11962ee0c3f0f848a6267d9120845e395365559a5fcf7",
-    "coverage_grid.csv": "27ea039044a6b9ac2ec1a161070e50abe02be1502a94c3ebb581ae3a8af46402",
-    "main_per_replication.csv": "4e8732a9707191c1d1f494765bf93d92a101e5b6ee1200c95d28c4fa48fea7fb",
-    "main_surface_metrics.csv": "5864d929e5d9d3591e4373c76fc3122fa743df15d5f1e0402cc7d09e9e3d84eb"
+    "coverage_grid.csv": "9118b5a3548acb68b1a725dda5b5e965a602e7f946ed48c2d77c869670857c7b",
+    "goodman_bacon_components_D_contamination.csv": "92363121119d7fa171a7f08551b2abe1c4546a6f56b5aa947abfaf0603ee58a5",
+    "goodman_bacon_design_sweep_D_contamination.csv": "1a775ccaa469021ca38c2930a468e0cf7600675f5eb2518e7cfbb10725c54776",
+    "goodman_bacon_ramp_sweep_D_contamination.csv": "62bbbb5ff9c0351ca967aa726bc358df8198b0e2dd781c52ba514369e04b3a3c",
+    "goodman_bacon_summary_D_contamination.csv": "aee684c1aa05124386b8e32b4824dc0cb5e0b4136eb10c69278217ee22717749",
+    "main_per_replication.csv": "9b6dae54620515c25a7e95f6eb93501d8af6fd3d75d752ac21ecf811d97be625",
+    "main_scalar_metrics.csv": "2f7880a356db184622826b9de4cc597dd72b10e436e7fcdb68027a6b941afcaf",
+    "main_surface_metrics.csv": "64a961371cc45f7595d81abf04967eb63d8a4c2bcada59d918acd3b3772be565",
+    "metrics_all.csv": "6939aa8275f13b9be9dbd0c41417a9c455edfe44f60f7eca26b963b2f8156bc0",
+    "sqrtn_all.csv": "2a1961dbd5b395fc9de1d48c07e90990ab64a5e610f4da318f81f0333dd3c0c8",
+    "surface_all.csv": "6731af289deb66950f45dd904d13a9f078d8811139a16c7f80c9b280b4d062d1",
+    "twfe_event_study_D_contamination.csv": "7b1a51e14c1e1e809b08c8a482a50a87cf72f5e611da13980338a32a3bac03d1"
   },
   "historical_nonmain_raw_label": "plain_historical",
   "diagnostic_filtering": false,
-  "new_fits": 0
+  "new_fits": 0,
+  "doubleml_pretrend_subgroups_20261110": {
+    "fits": 16000,
+    "replications_per_cell": 200,
+    "degrees": [
+      1,
+      3
+    ],
+    "source_manifest_sha256": "816b1694be299b9a6dc63ef77ee5c5ea2757d754aa9fd488be1f14301902a6ad",
+    "optimized_source_manifest_sha256": "8e55695a341550dd72747991200a73f6ff23182001ff842513da8a138d67bf42",
+    "available_lead_worker_sha256": "c98d374230b4f5f738d7e7cdc5ed435f6918c6448ca41be0c24ff7777246b0c0",
+    "summaries_sha256": "f70533ec9a094c00f4cfaabf103f07a216953685539b8c2bb50add6422c4096e",
+    "aggregate_PRE_results_preserved": true
+  }
 }

@@ -1,9 +1,8 @@
 """Monte-Carlo driver: fit DiD-BCF over the replications of one experiment and
 write the per-replication summaries (plain + posterior-corrected).
 
-This is the shared engine called by every per-DGP notebook in ``DiD_BCF/`` and
-by the headless CLI ``scripts/run_did_bcf.py`` -- so the fitting logic lives in
-exactly one place.
+This is the shared engine originally called by legacy per-DGP notebooks (archived in
+``Old_Simulation_Studies/``); sealed paper reruns live under ``didbcf_campaigns/``.
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ from .posterior_correction import corrected_estimands
 from .structured import PRODUCTION_SPECS, fit_structured, is_structured
 from . import config as cfg
 
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 _GENERATORS = {"canonical": generate_canonical_did, "staggered": generate_staggered_did}
 
 
@@ -39,10 +38,9 @@ def fit_any(df, bcf_params: dict | None = None, seed: int | None = None,
     if not allow_legacy:
         raise ValueError(
             f"{spec!r} is a legacy specification with a known identification "
-            f"failure (see Results/identification_note.tex) and is not usable "
+            f"failure (see Old_Simulation_Studies/Revision_Proper_Prior_and_Pretrend/identification_note.tex) and is not usable "
             f"for results. Use one of {list(PRODUCTION_SPECS)}. Only "
-            f"scripts/run_identification_routes.py may run it, via "
-            f"allow_legacy=True.")
+            f"allow_legacy=True permits running it.")
     return fit_did_bcf(df, bcf_params=bcf_params, seed=seed, spec=spec)
 
 

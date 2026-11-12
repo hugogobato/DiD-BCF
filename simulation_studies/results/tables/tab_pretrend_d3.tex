@@ -1,36 +1,17 @@
-\begin{tabular}{lllr rrr r r r}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
 \toprule
-Scenario & Method & Violation & True slope & Slope & Contrast & Any-$k$ & Bias & Coverage & TWFE \\
+Scenario & DiD-BCF & \shortstack{TWFE\\event study} & \shortstack{Synthetic\\DiD} & CS & did2s & DoubleML & grf-DiD \\
 \midrule
-Parallel trends hold & Repaired & None & 0.000 & 0.050 & 0.000 & 0.040 & 0.043 & 0.960 & 0.045 \\
- & Ref. fold (hist.) &  &  & 0.135 & 0.015 & 0.050 & 0.067 & 0.865 &  \\
-\addlinespace[2pt]
-Conditional PT only & Repaired & Unconditional-only difference & 0.000 & 0.085 & 0.000 & 0.045 & 0.064 & 0.940 & 0.755 \\
- & Ref. fold (hist.) &  &  & 0.295 & 0.010 & 0.155 & 0.112 & 0.705 &  \\
-\addlinespace[2pt]
-Group slope 0.05 & Repaired & Group trend, 0.05 & 0.050 & 0.200 & 0.000 & 0.105 & 0.034 & 0.965 & 0.100 \\
- & Ref. fold (hist.) &  &  & 0.360 & 0.000 & 0.200 & 0.056 & 0.910 &  \\
-\addlinespace[2pt]
-Group slope 0.10 & Repaired & Group trend, 0.10 & 0.100 & 0.485 & 0.000 & 0.345 & 0.026 & 0.965 & 0.250 \\
- & Ref. fold (hist.) &  &  & 0.650 & 0.005 & 0.480 & 0.048 & 0.920 &  \\
-\addlinespace[2pt]
-Group slope 0.20 & Repaired & Group trend, 0.20 & 0.200 & 0.900 & 0.000 & 0.830 & 0.016 & 0.965 & 0.700 \\
- & Ref. fold (hist.) &  &  & 0.975 & 0.000 & 0.935 & 0.036 & 0.940 &  \\
-\addlinespace[2pt]
-Group slope 0.40 & Repaired & Group trend, 0.40 & 0.400 & 1.000 & 0.000 & 1.000 & 0.009 & 0.955 & 1.000 \\
- & Ref. fold (hist.) &  &  & 1.000 & 0.010 & 1.000 & 0.003 & 0.990 &  \\
-\addlinespace[2pt]
-Unit-effect slope 0.20 & Repaired & Violation through unit effect & 0.207 & 0.895 & 0.005 & 0.815 & 0.017 & 0.975 & 0.705 \\
- & Ref. fold (hist.) &  &  & 0.970 & 0.015 & 0.920 & 0.034 & 0.975 &  \\
-\addlinespace[2pt]
-Cancelling heterogeneity 0.10 & Repaired & Heterogeneous, aggregate cancels & -0.000 & 0.050 & 0.035 & 0.035 & 0.044 & 0.955 & 0.045 \\
- & Ref. fold (hist.) &  &  & 0.150 & 0.035 & 0.090 & 0.071 & 0.865 &  \\
-\addlinespace[2pt]
-Cancelling heterogeneity 0.20 & Repaired & Heterogeneous, aggregate cancels & -0.001 & 0.065 & 0.420 & 0.035 & 0.047 & 0.945 & 0.073 \\
- & Ref. fold (hist.) &  &  & 0.125 & 0.275 & 0.075 & 0.073 & 0.820 &  \\
-\addlinespace[2pt]
-Cancelling heterogeneity 0.40 & Repaired & Heterogeneous, aggregate cancels & -0.001 & 0.105 & 1.000 & 0.075 & 0.050 & 0.945 & 0.065 \\
- & Ref. fold (hist.) &  &  & 0.260 & 1.000 & 0.160 & 0.078 & 0.810 &  \\
-\multicolumn{10}{l}{\footnotesize Historical TWFE uses 150 replications for cancelling heterogeneity 0.20 and 200 otherwise.} \\
+Parallel trends hold & 5.0 / 0.0 / 4.0 & 4.5 / NA / 3.5 & 0.0 / 0.0 / 0.0 & 5.5 / 7.7 / 4.5 & 4.5 / 5.5 / 3.5 & 2.0 / 2.0 / 2.5 & 5.0 / 6.0 / 4.0 \\
+Conditional PT only & 8.5 / 0.0 / 4.5 & 75.5 / NA / 71.0 & 5.5 / 0.0 / 3.5 & 6.6 / 13.8 / 7.7 & 75.0 / 8.5 / 71.0 & 4.5 / 1.5 / 5.5 & 8.0 / 3.0 / 6.5 \\
+Group slope 0.05 & 20.0 / 0.0 / 10.5 & 10.0 / NA / 6.0 & 0.0 / 0.0 / 0.0 & 10.5 / 7.7 / 8.0 & 9.5 / 6.0 / 6.0 & 6.5 / 3.0 / 4.0 & 11.5 / 6.0 / 8.0 \\
+Group slope 0.10 & 48.5 / 0.0 / 34.5 & 25.0 / NA / 20.0 & 0.5 / 0.0 / 0.0 & 30.0 / 7.7 / 22.0 & 24.0 / 5.5 / 19.0 & 19.0 / 1.5 / 12.5 & 31.5 / 6.0 / 25.0 \\
+Group slope 0.20 & 90.0 / 0.0 / 83.0 & 70.0 / NA / 69.0 & 17.0 / 0.0 / 6.5 & 76.5 / 7.7 / 72.0 & 70.0 / 5.0 / 68.5 & 53.0 / 0.5 / 44.5 & 75.0 / 6.5 / 70.5 \\
+Group slope 0.40 & 100.0 / 0.0 / 100.0 & 100.0 / NA / 100.0 & 85.0 / 0.0 / 76.5 & 100.0 / 7.7 / 100.0 & 100.0 / 5.0 / 100.0 & 98.0 / 3.5 / 97.5 & 100.0 / 6.0 / 100.0 \\
+Unit-effect slope 0.20 & 89.5 / 0.5 / 81.5 & 70.5 / NA / 66.5 & 14.5 / 0.0 / 5.0 & 76.0 / 8.7 / 70.5 & 70.5 / 6.0 / 66.0 & 50.5 / 4.0 / 44.0 & 74.5 / 7.5 / 69.0 \\
+Cancelling heterogeneity 0.10 & 5.0 / 3.5 / 3.5 & 4.5 / NA / 3.5 & 0.0 / 3.5 / 0.0 & 5.0 / 32.7 / 5.0 & 4.0 / 23.5 / 3.5 & 3.5 / 11.0 / 3.5 & 5.0 / 29.5 / 4.0 \\
+Cancelling heterogeneity 0.20 & 6.5 / 42.0 / 3.5 & 7.3 / NA / 4.0 & 0.0 / 30.0 / 0.0 & 4.0 / 69.9 / 4.5 & 5.5 / 66.5 / 3.5 & 2.5 / 33.0 / 3.5 & 5.5 / 70.5 / 5.0 \\
+Cancelling heterogeneity 0.40 & 10.5 / 100.0 / 7.5 & 6.5 / NA / 4.5 & 0.0 / 91.5 / 0.0 & 4.5 / 100.0 / 5.5 & 6.5 / 100.0 / 4.5 & 5.0 / 87.5 / 4.5 & 6.5 / 100.0 / 7.0 \\
 \bottomrule
 \end{tabular}

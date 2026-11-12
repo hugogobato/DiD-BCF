@@ -1,6 +1,6 @@
 # Non-main Colab upload guide
 
-Upload each generated `.ipynb` directly into a CPU Colab runtime and choose **Run all**. The notebooks clone and verify immutable helper commit `30b165b27610dc4b2c406a9d64281d77e660257a` in the dedicated `unique_nonmain` folder. The package pins Python dependencies and the repaired engine. No global stochtree package is installed.
+Upload each generated `.ipynb` directly into a CPU Colab runtime and choose **Run all**. The notebooks clone and verify immutable pre-reorganization helper commit `30b165b27610dc4b2c406a9d64281d77e660257a` (historical `Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014/` checkout) in the dedicated `unique_nonmain` folder. The package pins Python dependencies and the repaired engine. No global stochtree package is installed.
 
 This guide is generated from the frozen assignments and manifest. It contains 132 Colab notebooks covering 9,197 assigned fits across wave_01: 48 notebooks, wave_02: 48 notebooks, wave_03: 36 notebooks. Run up to 48 notebooks concurrently within a wave. Each notebook uses at most two single-threaded workers, with memory-based admission reducing that number when needed. The package carries 8 verified reused fit(s), which do not create Colab jobs. The local assignments contain 22 fits (application: 6, application_sensitivity: 16); those jobs do not have Colab notebooks and their returned metrics ZIP can be included in the collector.
 

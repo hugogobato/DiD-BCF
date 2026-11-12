@@ -1,0 +1,6 @@
+"dgp","setting","linearity_degree","N","rep","estimand_type","estimand_id","g","t","k","method","post_mean","sd","q025","q05","q95","q975","p_bayes","surf_rmse","surf_mae","surf_n","surf_mape","surf_cover95","surf_len95","surf_cover90","surf_len90","true"
+"canonical","PT_violation_g40",1,200,93,"PRE_SUBC","X2_k=-3",NA,NA,-3,"doubleml",0.43427669859136,0.977001239602011,-1.48061055898396,-1.17274769837297,2.04130109555569,2.34916395616668,0.328340694793223,NA,NA,NA,NA,NA,NA,NA,NA,0
+"canonical","PT_violation_g40",1,200,93,"PRE_SUBC","X2_k=-2",NA,NA,-2,"doubleml",0.359767297188188,1.02036572971218,-1.64011279988141,-1.31858535479181,2.03811994916818,2.35964739425779,0.362199187369917,NA,NA,NA,NA,NA,NA,NA,NA,0
+"canonical","PT_violation_g40",1,200,93,"PRE_SUBC","X2_slope",NA,NA,NA,"doubleml",-0.245664138874182,0.465898696744853,-1.15880881214101,-1.01199947380974,0.520671196061376,0.667480534392647,0.298995799483885,NA,NA,NA,NA,NA,NA,NA,NA,0
+"canonical","PT_violation_g40",1,200,93,"PRE_SUBC","X2_any",NA,NA,NA,"doubleml",NA,NA,NA,NA,NA,NA,0.328340694793223,NA,NA,NA,NA,NA,NA,NA,NA,0
+"canonical","PT_violation_g40",1,200,93,"PRE_SUBC","X2_any_bonf",NA,NA,NA,"doubleml",NA,NA,NA,NA,NA,NA,0.656681389586446,NA,NA,NA,NA,NA,NA,NA,NA,0

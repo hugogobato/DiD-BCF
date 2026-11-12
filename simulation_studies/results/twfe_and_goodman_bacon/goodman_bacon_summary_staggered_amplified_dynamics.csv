@@ -1,0 +1,2 @@
+setting,N,reps,twfe,att_true,twfe_bias,weight_treated_vs_untreated,weight_earlier_vs_later,weight_already_treated
+D_contamination,200,500,7.445370413872622,8.434653760249777,-0.9892833463771576,0.6668561914439659,0.2171099975113943,0.11603381104463975

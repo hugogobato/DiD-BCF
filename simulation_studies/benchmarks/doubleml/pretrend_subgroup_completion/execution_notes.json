@@ -1,0 +1,12 @@
+{
+  "initial_browser_memory_incident": {
+    "minimum_observed_available_GiB": 5.281017303466797,
+    "resolution": "User resolved Chrome and completed notebook execution; returned ZIPs collected in the following turn."
+  },
+  "recovery": {
+    "fits": 428,
+    "minimum_observed_available_GiB": 11.268913269042969,
+    "completed": true,
+    "browsers_modified": false
+  }
+}

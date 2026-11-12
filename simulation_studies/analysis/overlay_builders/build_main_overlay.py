@@ -9,14 +9,14 @@ import hashlib
 import json
 import sys
 
-RESULTS = Path(__file__).resolve().parents[1]
-REVISION = RESULTS.parent
-CAMPAIGN = REVISION / "DiD_BCF/Paper_Rerun_20261011"
-if not CAMPAIGN.exists():
-    CAMPAIGN = REVISION / "Proper_Prior_Rerun/Paper_Rerun_20261011"
+HERE = Path(__file__).resolve().parent
+REVISION = HERE.parents[1]
+REPO = REVISION.parent
+RESULTS = REVISION / "results"
+CAMPAIGN = REVISION / "didbcf_campaigns" / "canonical_sweep_and_staggered_baseline"
 SOURCE = CAMPAIGN / "Results/collected_20261014"
-HISTORICAL = RESULTS / "aggregated"
-OUT = RESULTS / "aggregated_repaired_20261014"
+HISTORICAL = REPO / "Old_Simulation_Studies/Intermediate_Aggregates/historical_aggregated"
+OUT = REPO / "Old_Simulation_Studies/Intermediate_Aggregates/repaired_main_20261014"
 sys.path.insert(0, str(CAMPAIGN / "helpers"))
 from common import bootstrap, sha, verify_package
 bootstrap()

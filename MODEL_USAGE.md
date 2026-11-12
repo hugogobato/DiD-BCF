@@ -1,12 +1,12 @@
 # Using the paper's DiD-BCF implementation
 
-The estimator is [`didbcf_structured.StructuredDiDBCF`](didbcf_structured/model.py), with an additive level/trend baseline, a treatment-effect forest, and an optional unit random intercept. The five top-level Python implementation modules match the model snapshot used by the final campaigns. Exact replication uses the source snapshots and manifests in [`Paper_Rerun_20261011/`](Simulation_Studies_Revision/DiD_BCF/Paper_Rerun_20261011/) and [`Nonmain_Rerun_20261014/`](Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014/).
+The estimator is [`didbcf_structured.StructuredDiDBCF`](didbcf_structured/model.py), with an additive level/trend baseline, a treatment-effect forest, and an optional unit random intercept. The five top-level Python implementation modules match the model snapshot used by the final campaigns. Exact replication uses the source snapshots and manifests in [`canonical_sweep_and_staggered_baseline/`](simulation_studies/didbcf_campaigns/canonical_sweep_and_staggered_baseline/) and [`pretrend_sensitivity_and_application/`](simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/).
 
 The Python model orchestrates a pinned **repaired native stochtree engine**. A generic `pip install stochtree` or the old package's loose dependency range is insufficient to reproduce the paper. The final notebooks build isolated engine copies, verify source archives and patches, and check the actual loaded binary. They do not install a global stochtree package. The native patch, build manifest and control code are retained under each final campaign's `source_workspace/JBES_Submission/recovery_repaired_20261008/engine/`.
 
 ## Easiest reproduction
 
-Use the committed loose Colab notebooks and their launch links: [main campaign](Simulation_Studies_Revision/DiD_BCF/Paper_Rerun_20261011/README.md) and [pretrend/sensitivity/application campaign](Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014/README.md). They include pinned dependencies, the native build, exact assignments, seeds, checkpointing and compact result export. All original assignments are already complete, so reading or plotting the paper results requires no rerun.
+Use the committed loose Colab notebooks and their launch links: [main campaign](simulation_studies/didbcf_campaigns/canonical_sweep_and_staggered_baseline/README.md) and [pretrend/sensitivity/application campaign](simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/README.md). They include pinned dependencies, the native build, exact assignments, seeds, checkpointing and compact result export. All original assignments are already complete, so reading or plotting the paper results requires no rerun.
 
 ## Fit a new long panel locally
 
@@ -16,11 +16,11 @@ Use Python 3.12 through 3.14 on Linux, with a C++ build toolchain. Run the comma
 python -m pip install -r requirements-paper.txt
 ```
 
-Prepare one isolated native build. The paths below are the frozen source layout, whose historical names are retained to preserve hashes. Building and running the tiny controls is separate from fitting the panel.
+Prepare one isolated native build. The paths below use the reorganized `simulation_studies/didbcf_campaigns/` package layout while retaining the internal `source_workspace/` filenames to preserve SHA-256 hashes. Building and running the tiny controls is separate from fitting the panel.
 
 ```sh
-python Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014/helpers/runtime.py prepare \
-  --assignment Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014/assignments/local_application.json \
+python simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/helpers/runtime.py prepare \
+  --assignment simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/assignments/local_application.json \
   --work /tmp/didbcf-native-work \
   --cache /tmp/didbcf-native-cache \
   --out /tmp/didbcf-native-setup
@@ -66,4 +66,4 @@ summary = structured_estimands(model)
 
 `model.tau_draws` stores treatment-effect draws by panel row; `mu_draws` and `sigma2_draws` expose baseline and variance draws. `structured_estimands` computes treated overall ATT, cohort-time GATT and event-time ES summaries by averaging within each posterior draw. With a simulated `CATT` truth column it also evaluates the treated CATT surface. Those treated averages do not automatically become population ATE/GATE/CATE targets.
 
-Finite simulation coverage and MCMC mixing are assessed separately from the paper's exact-posterior consistency results. The stored draws alone do not establish a finite-run convergence theorem. For plotting completed results, use the [visualization handoff](RESULTS_VISUALIZATION_HANDOFF.md).
+Finite simulation coverage and MCMC mixing are assessed separately from the paper's exact-posterior consistency results. The stored draws alone do not establish a finite-run convergence theorem. For plotting completed results, use the [results guide](RESULTS_GUIDE.md).

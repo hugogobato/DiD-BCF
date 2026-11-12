@@ -1,0 +1,6 @@
+{
+  "source/fit_tasks.R": "c98d374230b4f5f738d7e7cdc5ed435f6918c6448ca41be0c24ff7777246b0c0",
+  "source/local_runner.py": "d89bbf750ccbd53670a56fc5d172f8248137918353538f18cb91b4933b4f298c",
+  "collect_results.py": "af697eb037591aebf03d70da5de1fe3059bbd8ac87b1d17a450f41f64aeda740",
+  "check_partial_contrast.R": "0458367e0f8e3e75dc266d49e4c7b54220eaaf2b93db6eec5b3a4466ec51a82e"
+}

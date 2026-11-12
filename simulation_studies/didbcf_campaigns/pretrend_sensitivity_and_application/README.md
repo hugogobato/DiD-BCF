@@ -1,6 +1,8 @@
-# Final repaired pretrend, sensitivity and application campaign
+# Final repaired pretrend, sensitivity and application campaign (`pretrend_sensitivity_and_application`)
 
-**Completed 2026-10-26:** all 132 returned Colab archives validate. Together with the local application and eight registered reuses, all **9,227/9,227 non-main jobs** are complete, with no missing, failed or deferred fits. The paper incorporates these results. No assignment remains to rerun. See [the final results report](analysis_returned_20261026/RESULTS_REPORT.md). Instructions below describe reproducibility.
+**Completed 2026-10-26:** all 132 returned Colab archives validate. Together with the local application and eight registered reuses, all **9,227/9,227 non-main jobs** (4,000 pre-trend diagnostics, 4,000 pre-trend post-treatment impact fits, 1,200 noise-prior sensitivity fits, and 27 MPDTA empirical application fits) are complete and feed **Main Table 1 / Sec. 6 / Fig. 5** and **Supplementary Tables S13–S18 / Figs. S8–S10**. No assignment remains to rerun. See [the final results report](analysis_returned_20261026/RESULTS_REPORT.md). Instructions below describe reproducibility.
+
+> **Sealed package & historical Colab paths**: This directory was renamed from `Nonmain_Rerun_20261014/` to match manuscript naming. Sealed manifests (`manifest.json`, `package.json`), helpers (`helpers/`), assignments (`assignments/`), and `source_workspace/` remain unchanged to preserve SHA-256 hashes, and the Colab notebooks in `Colab/` intentionally clone pinned pre-reorganization commit `30b165b27610dc4b2c406a9d64281d77e660257a`.
 
 Run the loose notebooks described in [the Colab upload guide](Colab/UPLOAD_GUIDE.md). There are **132 experiment notebooks**, in waves of **48, 48 and 36**, plus one collector. Each targets about eight hours with two CPU workers. The 9.5-hour session deadline includes setup and export reserve. Runtime varies across Colab machines; a saved metrics ZIP resumes verified complete fits from the same assignment.
 

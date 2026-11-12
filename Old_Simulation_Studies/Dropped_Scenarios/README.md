@@ -1,0 +1,8 @@
+# Dropped Exploratory Simulation Scenarios (`Dropped_Scenarios/`)
+
+These scenarios were implemented and evaluated during the revision cycle but excluded from the final manuscript submitted to *JBES* to keep the experimental design focused and within page budgets:
+
+- **Dual selection (`B1_selection_both`)**: Combined simultaneous selection on unobservables and observables in the canonical 8-period framework (`data_generating_processes/data_creation_B1_selection_both.py` and `r_estimators/B1_selection_both_datasets/`). Omitted because `canonical_strong_confounder` (selection on unobservables) and `canonical_selection_observables` (selection on observables) cleanly isolate each identification mechanism separately.
+- **Goodman–Bacon never-treated share ramp (`D_ramp_nt05` through `D_ramp_nt40`)**: Swept the never-treated share (`config.NEVER_TREATED_SHARES`), shifting the Goodman–Bacon `Later_vs_Earlier` weight from `0.077` to `0.250` while holding the staggered effect DGP fixed (`data_generating_processes/data_creation_D_ramp_nt*.py`, `doubleml/`, `grf_did/`, `twfe/`, `r_estimators/`, `analysis/make_ramp_analysis.py`, `figures/fig_ramp.pdf`, `tables/`). Excluded in favor of presenting the standard staggered adoption decomposition (`tab_bacon.tex`, Table S10).
+
+> Note: Legacy `--include-historical` flags on [`simulation_studies/analysis/make_supplement_figures.py`](../../simulation_studies/analysis/make_supplement_figures.py) and [`make_simulation_tables.py`](../../simulation_studies/analysis/make_simulation_tables.py) retain compatibility with these archived files for internal verification.

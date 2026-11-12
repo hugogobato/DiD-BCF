@@ -12,10 +12,8 @@
 # `base_period = "universal"` makes ATT(g,t) at t < g-1 exactly Delta(k) of
 # pretrend.py; see did_dr_pretrend.R for the estimand and the inference objects.
 #
-# **No subgroup contrast (PRE_SUBC).** The contrast needs four extra fits per
-# replication, and this estimator costs ~20-90 s per fit against ~0.15 s for
-# Callaway--Sant'Anna, which is why it lives on Colab at all. Callaway--Sant'Anna
-# and grf-DiD carry the sample-split contrast for the frequentist side.
+# Includes disjoint-sample X1 and X2 subgroup contrasts. Four subgroup fits
+# may run independently; their covariance matrices add for the contrast.
 library(did)
 library(progress)
 library(DoubleML)
@@ -29,8 +27,8 @@ lgr::get_logger("mlr3")$set_threshold("fatal")
 # estimated, which under base_period="universal" is (Y_t, Y_{g-1}) for the
 # pre-treatment placebos too, so no change is needed for the pre-trend use.
 doubleml_did_rf <- function(y1, y0, D, covariates,
-                            ml_g = lrn("regr.ranger", num.trees = 500),
-                            ml_m = lrn("classif.ranger", num.trees = 500),
+                            ml_g = lrn("regr.ranger", num.trees = 500, num.threads = 1),
+                            ml_m = lrn("classif.ranger", num.trees = 500, num.threads = 1),
                             n_folds = 5, n_rep = 1, ...) {
   delta_y <- y1 - y0
   dml_data <- DoubleML::double_ml_data_from_matrix(X = covariates, y = delta_y, d = D)
@@ -40,7 +38,7 @@ doubleml_did_rf <- function(y1, y0, D, covariates,
   list(ATT = dml_obj$coef[1], att.inf.func = dml_obj$psi[, 1, 1])
 }
 
-sink("output_DoubleML_pretrend.txt")
+if (!isTRUE(getOption("doubleml.pretrend.source_only"))) sink("output_DoubleML_pretrend.txt")
 DGP <- "canonical"; SETTING <- "PT_violation_het10"; METHOD <- "doubleml"
 REF_K <- -1L
 
@@ -143,6 +141,7 @@ pre_rows <- function(kk, est, se, V, truth_slope, type = "PRE", prefix = "") {
 
 # ---- One att_gt fit -> the pre-treatment cells and their covariance ----------
 XF_ALL <- ~ X_1 + X_2 + X_3 + X_4 + X_5
+XF_NO1 <- ~ X_2 + X_3 + X_4 + X_5
 
 fit_pre <- function(d, xformla = XF_ALL) {
   out <- tryCatch(
@@ -151,7 +150,10 @@ fit_pre <- function(d, xformla = XF_ALL) {
            est_method = doubleml_did_rf, control_group = "nevertreated",
            base_period = "universal", print_details = FALSE, pl = FALSE,
            cores = 1),
-    error = function(e) NULL)
+    error = function(e) {
+      if (isTRUE(getOption("doubleml.pretrend.strict"))) stop(e)
+      warning(conditionMessage(e)); NULL
+    })
   if (is.null(out)) return(NULL)
   kk <- out$t - out$group
   sel <- which(kk < REF_K & is.finite(out$att) & is.finite(out$se) & out$se > 0)
@@ -162,6 +164,18 @@ fit_pre <- function(d, xformla = XF_ALL) {
        V = V[sel, sel, drop = FALSE], Wpval = out$Wpval)
 }
 
+# ---- Sample-split subgroup contrast -----------------------------------------
+contrast_rows <- function(hi, lo, label, truth_c) {
+  if (is.null(hi) || is.null(lo) || !is.finite(truth_c)) return(list())
+  ks <- intersect(hi$kk, lo$kk)
+  if (length(ks) < 2) return(list())
+  ih <- match(ks, hi$kk); il <- match(ks, lo$kk)
+  pre_rows(ks, hi$att[ih] - lo$att[il],
+           sqrt(hi$se[ih] ^ 2 + lo$se[il] ^ 2),
+           hi$V[ih, ih, drop = FALSE] + lo$V[il, il, drop = FALSE],
+           truth_c, type = "PRE_SUBC", prefix = paste0(label, "_"))
+}
+
 run_rep <- function(d) {
   tr <- truth_of(d); if (is.null(tr)) return(NULL)
   agg <- fit_pre(d); if (is.null(agg)) return(NULL)
@@ -170,9 +184,28 @@ run_rep <- function(d) {
   if (is.finite(agg$Wpval))
     rows[[length(rows) + 1]] <- new_decision("PRE", "joint",
                                              0.5 * agg$Wpval, tr$diff)
+  splits <- list(
+    c("X1", "X1=1", "X1=0"),
+    c("X2", "X2=high", "X2=low"))
+  keep <- list("X1=1" = d$X_1 > 0.5, "X1=0" = d$X_1 <= 0.5,
+               "X2=high" = d$X_2 >= tr$cut[2], "X2=low" = d$X_2 <= tr$cut[1])
+  fits <- list()
+  for (s in splits) {
+    xf <- if (s[1] == "X1") XF_NO1 else XF_ALL
+    for (lab in s[2:3]) {
+      if (is.null(fits[[lab]])) {
+        sd_ <- d[keep[[lab]], ]
+        fits[[lab]] <- if (length(unique(sd_$unit_id)) >= 20)
+          fit_pre(sd_, xf) else NULL
+      }
+    }
+    rows <- c(rows, contrast_rows(fits[[s[2]]], fits[[s[3]]], s[1],
+                                  tr$contrast[[s[1]]]))
+  }
   rows
 }
 
+if (!isTRUE(getOption("doubleml.pretrend.source_only"))) {
 lin_folders <- c("linearity_degree=1", "linearity_degree=2", "linearity_degree=3")
 options(warn = -1)
 for (lin in lin_folders) {
@@ -185,11 +218,15 @@ for (lin in lin_folders) {
   all_rows <- list()
   pb <- progress_bar$new(total = length(files), format = paste0(lin, " [:bar] :current/:total"))
   for (ii in seq_along(files)) {
-    pb$tick(); rep <- ii - 1
+    pb$tick(); rep <- as.integer(gsub("[^0-9]", "", basename(files[ii])))
+    set.seed(20261110L + 1000L * lin_degree + rep)
     d <- read.csv(files[ii])
     d$first_treat_period[!is.finite(d$first_treat_period)] <- 0
     N <- length(unique(d$unit_id))
-    rows <- tryCatch(run_rep(d), error = function(e) NULL)
+    rows <- tryCatch(run_rep(d), error = function(e) {
+      if (isTRUE(getOption("doubleml.pretrend.strict"))) stop(e)
+      warning(conditionMessage(e)); NULL
+    })
     if (is.null(rows) || !length(rows)) next
     fr <- finalize(rows, rep, N, DGP, SETTING, lin_degree, METHOD)
     if (!is.null(fr)) all_rows[[length(all_rows) + 1]] <- fr
@@ -199,3 +236,4 @@ for (lin in lin_folders) {
   write.csv(res, fn, row.names = FALSE, na = ""); cat("\nwrote", fn, "(", nrow(res), "rows )\n")
 }
 sink()
+}

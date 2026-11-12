@@ -51,7 +51,11 @@ from did_bcf_revision.dgps import generate_staggered_did, true_estimands
 from did_bcf_revision.goodman_bacon import bacon_summary
 from did_bcf_revision.twfe import twfe_event_study
 
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Results")
+RESULTS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "results",
+    "twfe_and_goodman_bacon",
+)
 
 
 def _one_rep(dgp_params: dict, N: int, rep: int) -> dict:
@@ -124,6 +128,7 @@ def main():
     if exp.dgp != "staggered":
         ap.error(f"{args.experiment} is not a staggered experiment")
     N = cfg.BASE_N
+    slug = cfg.slug_of(exp.name)
 
     if args.ramp_sweep:
         rows = []
@@ -135,7 +140,7 @@ def main():
             rows.append({"dynamic_ramp": ramp, **s.to_dict()})
             print(f"ramp={ramp:.1f}: TWFE bias={s['twfe_bias']:+.3f}, "
                   f"already-treated weight={s['w_already_treated']:.3f}")
-        path = os.path.join(args.out, f"goodman_bacon_ramp_sweep_{exp.name}.csv")
+        path = os.path.join(args.out, f"goodman_bacon_ramp_sweep_{slug}.csv")
         pd.DataFrame(rows).to_csv(path, index=False)
         print(f"Wrote {path}")
         return
@@ -155,7 +160,7 @@ def main():
             print(f"never-treated share={share:.2f}: "
                   f"already-treated weight={s['w_already_treated']:.3f}, "
                   f"TWFE bias={s['twfe_bias']:+.3f}")
-        path = os.path.join(args.out, f"goodman_bacon_design_sweep_{exp.name}.csv")
+        path = os.path.join(args.out, f"goodman_bacon_design_sweep_{slug}.csv")
         pd.DataFrame(rows).to_csv(path, index=False)
         print(f"Wrote {path}")
         return
@@ -171,10 +176,11 @@ def main():
     }])
 
     out["components"].to_csv(
-        os.path.join(args.out, f"goodman_bacon_components_{exp.name}.csv"), index=False)
+        os.path.join(args.out, f"goodman_bacon_components_{slug}.csv"), index=False)
     out["event"].to_csv(
-        os.path.join(args.out, f"twfe_event_study_{exp.name}.csv"), index=False)
-    summary.to_csv(os.path.join(args.out, "goodman_bacon_summary.csv"), index=False)
+        os.path.join(args.out, f"twfe_event_study_{slug}.csv"), index=False)
+    summary.to_csv(
+        os.path.join(args.out, f"goodman_bacon_summary_{slug}.csv"), index=False)
 
     print("\nComponent weights (replication mean):")
     print(out["components"].to_string(index=False))

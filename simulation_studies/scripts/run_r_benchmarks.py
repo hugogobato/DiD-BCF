@@ -2,7 +2,7 @@
 """Run R simulation study benchmarks in parallel with on-the-fly data generation.
 
 This script executes the R benchmark scripts (did_dr_new.R, did2s.R,
-DoubleML_did.R, synthdid.R) for each scenario under R_code/.
+DoubleML_did.R, synthdid.R) for each scenario under ``benchmarks/r_estimators/``.
 
 To prevent disk clutter and avoid saving thousands of CSV files to disk:
 1. It generates the datasets on-the-fly in a temporary directory.
@@ -10,7 +10,7 @@ To prevent disk clutter and avoid saving thousands of CSV files to disk:
    ensuring an apples-to-apples comparison.
 3. It copies the R scripts into the temporary directory, executes them there,
    and copies the final output files (*_GATE_and_PValues_*.xlsx, etc.) back to
-   the persistent R_code/<scenario>_datasets/ folders.
+   the persistent ``benchmarks/r_estimators/<slug>/`` folders.
 4. It cleans up the temporary directory immediately after run.
 
 It processes 2 folders at a time (8 concurrent R processes) to maximize CPU utilization.
@@ -27,15 +27,18 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from did_bcf_revision.config import BASE_N, get_experiment, degrees_for, all_experiments
+from did_bcf_revision.config import BASE_N, SLUG_TO_SCENARIO, all_experiments, degrees_for, get_experiment, slug_of
 from did_bcf_revision.dgps import generate_canonical_did, generate_staggered_did
 from did_bcf_revision.exports import to_r_frame
 
-R_CODE_DIR = os.path.join(ROOT, "R_code")
+R_CODE_DIR = os.path.join(ROOT, "benchmarks", "r_estimators")
 
-# Derived from the experiment grid rather than hard-coded, so a scenario added to
-# config.py (the D_ramp_* family, for instance) is picked up automatically.
-FOLDERS = [f"{e.name}_datasets" for e in all_experiments()]
+# Only include scenarios whose directory exists under benchmarks/r_estimators/
+# (dropped scenarios moved to Old_Simulation_Studies/Dropped_Scenarios/).
+FOLDERS = [
+    slug_of(e.name) for e in all_experiments()
+    if os.path.isdir(os.path.join(R_CODE_DIR, slug_of(e.name)))
+]
 
 # Workstream PT estimates the pre-trend placebo rather than the ATT, so it has
 # its own four scripts.  They are the benchmark counterparts of
@@ -146,7 +149,7 @@ def process_scenario_batch(batch_folders, reps, max_workers=8):
     try:
         # Step 1: Create temp directories & generate data / copy scripts
         for folder in batch_folders:
-            scenario_name = folder.replace("_datasets", "")
+            scenario_name = SLUG_TO_SCENARIO.get(folder, folder.replace("_datasets", ""))
             persistent_folder = os.path.join(R_CODE_DIR, folder)
             
             # Create a secure temp directory
@@ -167,7 +170,8 @@ def process_scenario_batch(batch_folders, reps, max_workers=8):
         for folder in batch_folders:
             persistent_folder = os.path.join(R_CODE_DIR, folder)
             td = temp_dirs[folder]
-            for script in scripts_for(folder.replace("_datasets", "")):
+            scenario_name = SLUG_TO_SCENARIO.get(folder, folder.replace("_datasets", ""))
+            for script in scripts_for(scenario_name):
                 tasks.append((folder, script, td, persistent_folder))
                 
         # Step 3: Run all 8 script tasks in parallel
@@ -185,7 +189,7 @@ def process_scenario_batch(batch_folders, reps, max_workers=8):
     finally:
         # Step 4: Clean up temp directories
         for folder, td in temp_dirs.items():
-            scenario_name = folder.replace("_datasets", "")
+            scenario_name = SLUG_TO_SCENARIO.get(folder, folder.replace("_datasets", ""))
             print(f"[{scenario_name}] Cleaning up temp directory: {td}...")
             shutil.rmtree(td, ignore_errors=True)
 
@@ -193,15 +197,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--reps", type=int, default=None, help="Override default replication count (e.g. 10 for quick smoke test)")
     ap.add_argument("--scenarios", nargs="+", default=None,
-                    help="Scenario names to run (default: all). Accepts either "
-                         "'D_ramp_nt05' or 'D_ramp_nt05_datasets'.")
+                    help="Scenario names (internal ID or manuscript slug; default: all active).")
     global R_SCRIPTS
     ap.add_argument("--scripts", nargs="+", default=None,
                     choices=ALL_SCRIPTS + [x[:-2] for x in ALL_SCRIPTS],
                     help="Which estimators to run (default: all four). Use this "
                          "to keep the slow ones off this machine, e.g. "
                          "--scripts did_dr_new did2s synthdid leaves DoubleML "
-                         "for the Colab notebooks in DoubleML_Colab/.")
+                         "for the Colab notebooks in benchmarks/doubleml/.")
     ap.add_argument("--batch-size", type=int, default=2,
                     help="Scenarios processed concurrently; each runs 4 R "
                          "processes, so the peak is 4x this. Lower it on a "
@@ -216,16 +219,15 @@ def main():
 
     folders = FOLDERS
     if args.scenarios:
-        want = {s if s.endswith("_datasets") else s + "_datasets"
-                for s in args.scenarios}
+        want = {slug_of(s.removesuffix("_datasets")) for s in args.scenarios}
         unknown = want - set(FOLDERS)
         if unknown:
-            ap.error(f"unknown scenario(s): {sorted(unknown)}")
+            ap.error(f"unknown or archived scenario(s): {sorted(unknown)}")
         folders = [f for f in FOLDERS if f in want]
 
     print("Starting R benchmarks parallel runner with on-the-fly data generation.")
     print("Comparing apples-to-apples using identical seeds as python notebooks.")
-    print(f"Scenarios: {', '.join(f.replace('_datasets', '') for f in folders)}")
+    print(f"Scenarios: {', '.join(folders)}")
     print(f"Estimators: {', '.join(R_SCRIPTS)}")
     print("  (per scenario: workstream PT runs the *_pretrend.R family, the "
           "rest run the ATT family)")
@@ -243,7 +245,7 @@ def main():
             # Get max default reps in this batch
             reps_list = []
             for folder in batch_folders:
-                scen = folder.replace("_datasets", "")
+                scen = SLUG_TO_SCENARIO.get(folder, folder.replace("_datasets", ""))
                 reps_list.append(get_experiment(scen).reps)
             reps_to_use = max(reps_list)
             

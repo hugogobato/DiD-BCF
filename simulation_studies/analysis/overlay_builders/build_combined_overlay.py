@@ -23,14 +23,14 @@ import pandas as pd
 
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parent
-REVISION = RESULTS.parent
+REVISION = HERE.parents[1]
+RESULTS = REVISION / "results"
 REPO = REVISION.parent
-PACKAGE = REVISION / "DiD_BCF" / "Nonmain_Rerun_20261014"
+PACKAGE = REVISION / "didbcf_campaigns" / "pretrend_sensitivity_and_application"
 COLLECTED = PACKAGE / "Results" / "collected_20261026"
-OUT = RESULTS / "aggregated_repaired_20261026"
-MAIN = RESULTS / "aggregated_repaired_20261014"
-COMPLETION = REVISION / "Theory_Calibration" / "results" / "aggregated_completion"
+OUT = RESULTS / "aggregated"
+MAIN = REPO / "Old_Simulation_Studies" / "Intermediate_Aggregates" / "repaired_main_20261014"
+COMPLETION = REPO / "Old_Simulation_Studies" / "Posterior_Correction_and_Reference_Fold" / "theory_calibration" / "results" / "aggregated_completion"
 
 EXPECTED_MANIFEST_HASH = "d4c6fe4d5369638885b5d3a9a4f5077e5776990be6aa73d2e000188eb20bddca"
 EXPECTED_PACKAGE_HASH = "99c37cf5731cf9d9a10096aefa3df1932c94902ac705f803c350cd2fee5f4487"
@@ -990,7 +990,7 @@ def main() -> None:
     output_paths = [path for path in sorted(OUT.iterdir()) if path.is_file()]
     provenance = {
         "status": "PASS",
-        "builder": "Results/analysis/update_repaired_nonmain.py",
+        "builder": "simulation_studies/analysis/overlay_builders/build_combined_overlay.py",
         "completed_nonmain_jobs": 9227,
         "expected_nonmain_jobs": 9227,
         "phase_completed": EXPECTED_PHASES,
@@ -1017,7 +1017,7 @@ def main() -> None:
             "pretrend_method_label": "pretrend_historical",
             "pt_impact_method_label": "plain_historical",
             "twfe_and_external_benchmarks": "retained with historical origin",
-            "reference_fold_source": "Theory_Calibration/results/aggregated_completion",
+            "reference_fold_source": "Old_Simulation_Studies/Posterior_Correction_and_Reference_Fold/theory_calibration/results/aggregated_completion",
         },
         "pairing_note": (
             "Prior sensitivity is paired by common seed/index, design config, and exact truth. "

@@ -36,7 +36,7 @@ import pandas as pd
 from .did_bcf import DEFAULT_BCF_PARAMS, FitResult, _row_index_map
 
 # The package sits at DiD-BCF/didbcf_structured; this file at
-# DiD-BCF/Simulation_Studies_Revision/did_bcf_revision.
+# DiD-BCF/simulation_studies/did_bcf_revision.
 _PKG_PARENT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 STRUCTURED_SPECS = {

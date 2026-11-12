@@ -4,25 +4,23 @@
 ``run_r_benchmarks.py`` runs the R estimators at a scenario's **base** panel
 (``config.BASE_N``) only -- the ATT scripts glob ``linearity_degree=*`` relative
 to their working directory, so a sweep size is reached by running them with
-``R_code/<scen>_datasets/N=<N>/`` as the CWD instead.  That is exactly what the
-per-N Colab notebooks in ``DoubleML_Colab/`` and ``CFFE_Wang_Colab/`` do, one N
-per notebook, because DoubleML and grf are slow at the top of the sweep.
+``benchmarks/r_estimators/<slug>/N=<N>/`` as the CWD instead. That is what the
+per-N Colab notebooks in ``benchmarks/doubleml/colab_notebooks/`` and
+``benchmarks/grf_did/`` do, one N per notebook, because DoubleML and grf are
+slow at the top of the sweep.
 
 At the *bottom* of the sweep (N = 50, 100) they are not slow, so there is no
 reason to spend a Colab session on them.  This script does the whole per-N
 column locally: it generates the seeded panels, runs all five estimators
-concurrently as single-threaded processes, and files the results exactly where
-the Colab route would have left them, so ``Results/analysis/aggregate_all.py``
-picks them up without knowing which route produced them:
+concurrently as single-threaded processes, and files the results in the same
+layout as the Colab route:
 
-===============  ==========================================================
-did_dr, did2s,   ``R_code/<scen>_datasets/N=<N>/summaries_<m>_<scen>_lin_<d>.csv``
+===============  =====================================================================
+did_dr, did2s,   ``benchmarks/r_estimators/<slug>/N=<N>/summaries_<m>_<scen>_lin_<d>.csv``
 synthdid
-doubleml         ``Results/_staging/DoubleML_Colab/<scen>_N<N>/`` (N-tagged
-                 filenames) + ``DoubleML_Colab/DoubleML_<scen>_N<N>_results.zip``
-wang (grf-DiD)   ``Results/_staging/CFFE_Wang_Colab/<scen>_N<N>/`` +
-                 ``CFFE_Wang_Colab/Wang_<scen>_results_N<N>.zip``
-===============  ==========================================================
+doubleml         staged CSVs + ``benchmarks/doubleml/colab_notebooks/doubleml_results_<slug>_n<N>.zip``
+wang (grf-DiD)   staged CSVs + ``benchmarks/grf_did/grf_did_results_<slug>_n<N>.zip``
+===============  =====================================================================
 
 The panels are seeded by replication index, identically to the DiD-BCF notebooks
 (``seed=rep``), so the comparison stays apples-to-apples.
@@ -48,13 +46,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from did_bcf_revision.config import get_experiment, degrees_for  # noqa: E402
+from did_bcf_revision.config import get_experiment, degrees_for, slug_of  # noqa: E402
 from did_bcf_revision.dgps import (generate_canonical_did,  # noqa: E402
                                    generate_staggered_did)
 from did_bcf_revision.exports import to_r_frame  # noqa: E402
 
-R_CODE = os.path.join(ROOT, "R_code")
-STAGING = os.path.join(ROOT, "Results", "_staging")
+R_CODE = os.path.join(ROOT, "benchmarks", "r_estimators")
+STAGING = os.path.join(ROOT, "results", "_staging")
 GEN = {"canonical": generate_canonical_did, "staggered": generate_staggered_did}
 
 SCENARIOS = ("B2_sweep", "B2_sweep_serial")
@@ -68,8 +66,8 @@ ENV = {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
 # Where a script's outputs belong once it has finished, and under which name.
 # `None` means "leave it in the N= folder" (the three fast R estimators).
 STAGE = {
-    "DoubleML_did": ("DoubleML_Colab", "doubleml", "output_DoubleML_did.txt"),
-    "wang_grf": ("CFFE_Wang_Colab", "wang", "output_wang.txt"),
+    "DoubleML_did": ("benchmarks/doubleml/colab_notebooks", "doubleml", "output_DoubleML_did.txt"),
+    "wang_grf": ("benchmarks/grf_did", "wang", "output_wang.txt"),
 }
 
 
@@ -77,7 +75,7 @@ def generate_panels(scen: str, N: int, reps: int, jobs: int) -> str:
     """Write the seeded replications for (scen, N); return the N= folder."""
     exp = get_experiment(scen)
     gen = GEN[exp.dgp]
-    out = os.path.join(R_CODE, f"{scen}_datasets", f"N={N}")
+    out = os.path.join(R_CODE, slug_of(scen), f"N={N}")
     tasks = []
     for d in degrees_for(exp.workstream):
         lin_dir = os.path.join(out, f"linearity_degree={d}")
@@ -107,11 +105,11 @@ def run_one(scen: str, N: int, script: str, folder: str, reps: int,
     exp = get_experiment(scen)
     if script == "wang_grf":
         # Lives with the notebooks, not per-scenario; takes its target as args.
-        cmd = ["Rscript", os.path.join(ROOT, "CFFE_Wang_Colab", "wang_grf.R"),
+        cmd = ["Rscript", os.path.join(ROOT, "benchmarks", "grf_did", "wang_grf.R"),
                exp.dgp, scen, str(trees), str(reps)]
     else:
         cmd = ["Rscript", os.path.join("..", f"{script}.R")]
-        if not os.path.exists(os.path.join(R_CODE, f"{scen}_datasets", f"{script}.R")):
+        if not os.path.exists(os.path.join(R_CODE, slug_of(scen), f"{script}.R")):
             return (scen, N, script, "missing", 0.0, "")
     t0 = time.time()
     res = subprocess.run(cmd, cwd=folder, capture_output=True, text=True,
@@ -147,8 +145,9 @@ def stage(scen: str, N: int, script: str, folder: str) -> None:
         print(f"  !! {scen} N={N} {script}: nothing to stage")
         return
 
-    zname = (f"DoubleML_{scen}_N{N}_results.zip" if script == "DoubleML_did"
-             else f"Wang_{scen}_results_N{N}.zip")
+    slug = slug_of(scen)
+    zname = (f"doubleml_results_{slug}_n{N}.zip" if script == "DoubleML_did"
+             else f"grf_did_results_{slug}_n{N}.zip")
     zpath = os.path.join(ROOT, family, zname)
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as zf:
         for base in moved:
@@ -178,7 +177,7 @@ def main() -> None:
     for scen in args.scenarios:
         reps = args.reps or get_experiment(scen).reps
         for N in args.N:
-            f = os.path.join(R_CODE, f"{scen}_datasets", f"N={N}")
+            f = os.path.join(R_CODE, slug_of(scen), f"N={N}")
             folders[(scen, N)] = (generate_panels(scen, N, reps, args.jobs)
                                   if not args.skip_data else f)
 

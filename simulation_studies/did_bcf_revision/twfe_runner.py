@@ -33,7 +33,11 @@ from .dgps import generate_canonical_did, generate_staggered_did, true_estimands
 from .twfe import twfe_att_se, twfe_event_study_se
 from . import config as cfg
 
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Results")
+RESULTS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "results",
+    "twfe_and_goodman_bacon",
+)
 _GENERATORS = {"canonical": generate_canonical_did, "staggered": generate_staggered_did}
 
 # Two-sided normal critical values for the 90% / 95% intervals.
@@ -134,17 +138,18 @@ def run_twfe_experiment(exp: "cfg.Experiment", linearity_degree: int | None = No
     """Run the TWFE benchmark over every (N, rep) of ``exp``.
 
     When ``linearity_degree`` is given it overrides the scenario default and is
-    appended to the output filename (``summaries_twfe_<name>_lin_<d>.csv``).
+    appended to the output filename (``twfe_summary_<slug>_d<d>.csv``).
     """
     out_dir = out_dir or RESULTS_DIR
     params = dict(exp.dgp_params)
     suffix = ""
     if linearity_degree is not None:
         params["linearity_degree"] = int(linearity_degree)
-        suffix = f"_lin_{int(linearity_degree)}"
+        suffix = f"_d{int(linearity_degree)}"
 
     tasks = [(N, rep) for N in exp.n_values for rep in range(exp.reps)]
-    print(f"[twfe:{exp.name}{suffix}] {exp.dgp} DGP | N={exp.n_values} "
+    slug = cfg.slug_of(exp.name)
+    print(f"[twfe:{slug}{suffix}] {exp.dgp} DGP | N={exp.n_values} "
           f"| reps={exp.reps} | {len(tasks)} fits | jobs={jobs}")
 
     def _one(N, rep):
@@ -157,7 +162,7 @@ def run_twfe_experiment(exp: "cfg.Experiment", linearity_degree: int | None = No
     else:
         try:
             from tqdm import tqdm
-            iterator = tqdm(tasks, desc=f"twfe:{exp.name}{suffix}", unit="fit")
+            iterator = tqdm(tasks, desc=f"twfe:{slug}{suffix}", unit="fit")
         except Exception:
             iterator = tasks
         rows = [_one(N, rep) for N, rep in iterator]
@@ -165,9 +170,9 @@ def run_twfe_experiment(exp: "cfg.Experiment", linearity_degree: int | None = No
     result = pd.concat(rows, ignore_index=True)
     if save:
         os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, f"summaries_twfe_{exp.name}{suffix}.csv")
+        path = os.path.join(out_dir, f"twfe_summary_{slug}{suffix}.csv")
         result.to_csv(path, index=False)
-        print(f"[twfe:{exp.name}{suffix}] wrote {len(result)} rows -> {path}")
+        print(f"[twfe:{slug}{suffix}] wrote {len(result)} rows -> {path}")
     return result
 
 

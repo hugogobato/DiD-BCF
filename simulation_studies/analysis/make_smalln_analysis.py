@@ -11,14 +11,14 @@ point-estimation columns rather than in a footnote.
 
 Inputs
 ------
-``Results/aggregated/metrics_all.csv``   scalar metrics per design cell
-``Results/aggregated/surface_all.csv``   within-replication CATT-surface metrics
+``results/aggregated/metrics_all.csv``   scalar metrics per design cell
+``results/aggregated/surface_all.csv``   within-replication CATT-surface metrics
 
 Outputs
 -------
-``Results/tables/tab_smalln.tex``          GATT(4,4) and ATT at N in {50,100,200}
-``Results/tables/tab_smalln_surface.tex``  CATT surface over the same panels
-``Results/figures/fig_smalln.pdf``         RMSE and coverage against N
+``results/tables/tab_smalln.tex``          GATT(4,4) and ATT at n in {50,100,200}
+``results/tables/tab_smalln_surface.tex``  CATT surface over the same panels
+``results/figures/fig_smalln.pdf``         RMSE and coverage against n
 """
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-RES = os.path.dirname(HERE)
-ROOT = os.path.dirname(RES)
+ROOT = os.path.dirname(HERE)
+RES = os.path.join(ROOT, "results")
 AGG = os.path.join(RES, "aggregated")
 TAB = os.path.join(RES, "tables")
 FIG = os.path.join(RES, "figures")
@@ -46,7 +46,8 @@ from did_bcf_revision.config import N_SWEEP  # noqa: E402
 # table has to answer, not "what does N = 50 look like in isolation".
 NS = [50, 100, 200]
 SWEEPS = ["B2_sweep", "B2_sweep_serial"]
-SCEN_LABEL = {"B2_sweep": "B2 ordinary", "B2_sweep_serial": "B2 serial"}
+SCEN_LABEL = {"B2_sweep": "Independent errors",
+              "B2_sweep_serial": "AR(1) serial correlation"}
 
 
 def _f(x, n=3):
@@ -205,8 +206,8 @@ def make_figure(met, surf, path, degree=1):
     for h, l in zip(h2, l2):
         if l not in labels:
             handles.append(h); labels.append(l)
-    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
-               bbox_to_anchor=(0.5, -0.12))
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+               bbox_to_anchor=(0.5, -0.15))
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)

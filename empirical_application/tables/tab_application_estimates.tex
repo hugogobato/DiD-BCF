@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering\spacingset{1}\small
+\caption{DiD-BCF treatment effect estimates for treated county-year observations in the MPDTA dataset. The model with county random intercepts is the primary specification; the model without random intercepts serves as a robustness comparison. Point estimates (posterior means) and equal-tailed 95\% credible intervals are reported on the percentage scale ($100[\exp(\tau) - 1]$).}
+\label{tab:application_estimates}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Specification & Group & $N_{\mathrm{tr}}$ (county-years) & Effect & 95\% CI & $p_{\mathrm{Bayes}}$ \\
+\midrule
+County random intercept & All treated & 291 & $-4.72\%$ & $[-7.33\%,\ -2.03\%]$ & 0.001 \\
+County random intercept & Small population & 72 & $-4.42\%$ & $[-8.42\%,\ -0.71\%]$ & 0.020 \\
+County random intercept & Medium population & 119 & $-5.75\%$ & $[-9.07\%,\ -2.50\%]$ & \ensuremath{<0.001} \\
+County random intercept & High population & 100 & $-3.68\%$ & $[-7.19\%,\ 0.58\%]$ & 0.071 \\
+\addlinespace
+No random intercept & All treated & 291 & $-4.66\%$ & $[-7.98\%,\ -1.38\%]$ & 0.009 \\
+No random intercept & Small population & 72 & $-4.30\%$ & $[-9.01\%,\ 0.54\%]$ & 0.075 \\
+No random intercept & Medium population & 119 & $-5.85\%$ & $[-9.69\%,\ -1.90\%]$ & 0.004 \\
+No random intercept & High population & 100 & $-3.47\%$ & $[-7.81\%,\ 1.49\%]$ & 0.151 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,18 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerate the JBES submission simulation figures from the archived runs.
+"""Regenerate the supplement simulation figures from the archived runs.
 
-The established figure code (Results/analysis/make_analysis.py,
-make_smalln_analysis.py) reads the published aggregation only, so its
-DiD-BCF corrected curves still show the same-sample implementation.  This step
-builds combined frames (published rows for every non-corrected method plus the
-reference-fold reruns relabeled as "corrected"), reuses the established figure
-functions unchanged, and writes Results/figures/*.pdf, mirrored to
-JBES_Submission/sim_figures/ (plus images/fig_smalln.pdf).
-
-Cells never rerun with the reference fold (the D_contamination design and the
-CATT-surface summaries) keep the earlier values under an explicit
-"corrected, earlier" legend entry.  fig_event_study and fig_ramp have no
-corrected curves and are left untouched.
+By default writes the 9 supplement figures to ``simulation_studies/results/figures/``.
+Pass ``--mirror-jbes`` only when intentionally updating ``../JBES_Submission/sim_figures/``.
+Pass ``--include-historical`` to also emit archived historical plots (``fig_ramp.pdf``,
+and the early ``fig_pretrend*.pdf`` before the Oct 26 consolidated overlay).
 """
 from __future__ import annotations
 
@@ -30,9 +22,9 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-RES = os.path.dirname(HERE)
-ROOT = os.path.dirname(RES)
-AGG = os.path.join(RES, "aggregated_repaired_20261014")
+ROOT = os.path.dirname(HERE)
+RES = os.path.join(ROOT, "results")
+AGG = os.path.join(RES, "aggregated")
 FIG = os.path.join(RES, "figures")
 JBES = os.path.join(ROOT, "..", "..", "JBES_Submission")
 SIMFIG = os.path.join(JBES, "sim_figures")
@@ -42,16 +34,15 @@ import make_analysis as ma  # noqa: E402
 import make_smalln_analysis as ms  # noqa: E402
 from style import COLOR, MARKER, PLAINLABEL  # noqa: E402
 
-# The fold-pooled pre-trend diagnostic gets the corrected hue with its own
-# marker so it reads as a corrected-family curve in the PT figure.
-COLOR["reference_fold_pretrend"] = COLOR["corrected"]
-MARKER["reference_fold_pretrend"] = "D"
-
 PUB_MET = pd.read_csv(os.path.join(AGG, "metrics_all.csv"))
 PUB_SURF = pd.read_csv(os.path.join(AGG, "surface_all.csv"))
 PUB_SQN = pd.read_csv(os.path.join(AGG, "sqrtn_all.csv"))
 
-ETE_RES = os.path.join(RES, "..", "Theory_Calibration", "results")
+ETE_RES = os.path.join(
+    ROOT, "..", "Old_Simulation_Studies",
+    "Posterior_Correction_and_Reference_Fold", "theory_calibration", "results"
+)
+CORR_MET = COMP_MET = CORR_REP = COMP_REP = None
 
 
 def _read_ete(directory, name):
@@ -59,16 +50,20 @@ def _read_ete(directory, name):
                        keep_default_na=False, na_values=[])
 
 
-CORR_MET = _read_ete("aggregated_correction", "metrics_mean_median.csv")
-COMP_MET = _read_ete("aggregated_completion", "metrics_mean_median.csv")
-CORR_REP = pd.read_csv(os.path.join(ETE_RES, "aggregated_correction",
-                                    "combined_per_replication.csv"),
-                       engine="python", keep_default_na=False, na_values=[],
-                       on_bad_lines="skip")
-COMP_REP = pd.read_csv(os.path.join(ETE_RES, "aggregated_completion",
-                                    "combined_per_replication.csv"),
-                       engine="python", keep_default_na=False, na_values=[],
-                       on_bad_lines="skip")
+def _load_ete():
+    global CORR_MET, COMP_MET, CORR_REP, COMP_REP
+    if CORR_MET is not None:
+        return
+    CORR_MET = _read_ete("aggregated_correction", "metrics_mean_median.csv")
+    COMP_MET = _read_ete("aggregated_completion", "metrics_mean_median.csv")
+    CORR_REP = pd.read_csv(os.path.join(ETE_RES, "aggregated_correction",
+                                        "combined_per_replication.csv"),
+                           engine="python", keep_default_na=False, na_values=[],
+                           on_bad_lines="skip")
+    COMP_REP = pd.read_csv(os.path.join(ETE_RES, "aggregated_completion",
+                                        "combined_per_replication.csv"),
+                           engine="python", keep_default_na=False, na_values=[],
+                           on_bad_lines="skip")
 
 REF_EST = "reference_fold_convolution_rf"
 REF_METHOD = "reference_fold_convolution"
@@ -128,85 +123,29 @@ def _ref_frame():
 
 
 def _combined_met():
-    ref = _ref_frame()
-    keys = ["setting", "linearity_degree", "N", "estimand_type",
-            "estimand_id"]
-    have = set(map(tuple, ref[keys].astype(str).values.tolist()))
     pub = PUB_MET.copy()
-    # Published same-sample corrected rows survive only where no rerun exists
-    # (the contamination design); everywhere else the rerun replaces them.
-    keep_corr = []
-    for _, r in pub[pub["method"] == "corrected"].iterrows():
-        key = tuple(str(r[k]) for k in
-                    ["setting", "linearity_degree", "N", "estimand_type",
-                     "estimand_id"])
-        keep_corr.append(key not in have)
-    pub_corr = pub[pub["method"] == "corrected"][keep_corr].copy()
-    pub_corr["method"] = "corrected_earlier"
-    pub_rest = pub[pub["method"] != "corrected"].copy()
-    out = pd.concat([pub_rest, pub_corr, ref], ignore_index=True)
-    out["sd_err"] = np.sqrt(np.clip(out["rmse"] ** 2 - out["bias"] ** 2,
+    pub = pub[~pub["method"].isin(["corrected", "plain_historical"])].copy()
+    pub["sd_err"] = np.sqrt(np.clip(pub["rmse"] ** 2 - pub["bias"] ** 2,
                                     0, None))
-    return out
+    return pub
 
 
 def _combined_sqn():
-    sqn = PUB_SQN[PUB_SQN["method"] != "corrected"].copy()
-    perrep = pd.concat([CORR_REP, COMP_REP], ignore_index=True)
-    perrep = perrep[(perrep["task_estimator"] == REF_EST)
-                    & (perrep["method"] == REF_METHOD)].copy()
-    perrep["setting"] = perrep["design"].map(
-        {d: s for s, ds in SETTING_DESIGNS.items() for d in ds})
-    perrep = perrep[perrep["setting"].isin(["B2_sweep", "B2_sweep_serial"])
-                    & (perrep["estimand_type"] == "ATT")
-                    & (perrep["estimand_id"] == "ATT")]
-    perrep = perrep.assign(
-        _est=pd.to_numeric(perrep["post_mean"], errors="coerce"),
-        _tru=pd.to_numeric(perrep["true"], errors="coerce")).dropna(
-            subset=["_est", "_tru"])
-    perrep["scaled"] = (np.sqrt(perrep["N"].astype(float))
-                        * (perrep["_est"] - perrep["_tru"]))
-    grp = (perrep.groupby(["setting", "degree", "N"], dropna=False)["scaled"]
-           .agg(mean="mean", sd="std",
-                rmse=lambda x: np.sqrt(np.mean(x ** 2))).reset_index())
-    for _, r in grp.iterrows():
-        sqn = pd.concat([sqn, pd.DataFrame([{
-            "setting": r["setting"], "linearity_degree": int(r["degree"]),
-            "N": int(r["N"]), "method": "corrected", "mean": r["mean"],
-            "sd": r["sd"], "rmse": r["rmse"], "estimand_type": "ATT",
-            "estimand_id": "ATT"}])], ignore_index=True)
+    sqn = PUB_SQN.copy()
+    sqn = sqn[~sqn["method"].isin(["corrected", "plain_historical"])].copy()
     return sqn
 
 
 def _combined_surf():
     surf = PUB_SURF.copy()
-    surf.loc[surf["method"] == "corrected", "method"] = "corrected_earlier"
+    surf = surf[~surf["method"].isin(["corrected", "plain_historical"])].copy()
     return surf
 
 
-EARLIER_STYLE = {"color": COLOR["corrected"], "marker": "s",
-                 "linestyle": ":", "label": "DiD-BCF (corrected, earlier)"}
-
-
 def _register_styles():
-    # Runtime labels apply only to these repaired-main publication figures.
     for labels in (ma.LABEL, ma.PLAINLABEL, ma.TEXLABEL):
-        labels["plain"] = "DiD-BCF (repaired)"
-        labels["plain_historical"] = "DiD-BCF (historical)"
-        labels["corrected"] = "Ref.-fold DiD (historical)"
-    ma.COLOR["plain_historical"] = "#8a8a8a"
-    ma.MARKER["plain_historical"] = "o"
-    ma.DASH["plain_historical"] = ":"
-    for mapping in (ma.LABEL, ma.PLAINLABEL, ma.TEXLABEL):
-        mapping["corrected_earlier"] = "Earlier correction (historical)"
-    ma.METHOD_ORDER = ["plain", "plain_historical", "corrected", "corrected_earlier", "twfe",
-                       "did_dr", "did2s", "doubleml", "synthdid", "wang"]
-    ma.COLOR["corrected_earlier"] = COLOR["corrected"]
-    ma.MARKER["corrected_earlier"] = "s"
-    ma.DASH["corrected_earlier"] = ":"
-    ma.LABEL["corrected_earlier"] = "Earlier correction (historical)"
-    ma.PLAINLABEL["corrected_earlier"] = "Earlier correction (historical)"
-    ma.TEXLABEL["corrected_earlier"] = "Earlier correction (historical)"
+        labels["plain"] = "DiD-BCF"
+    ma.METHOD_ORDER = ["plain", "twfe", "did_dr", "did2s", "doubleml", "synthdid", "wang"]
 
 
 PT_ORDER = ["PT_hold", "PT_conditional", "PT_violation_g05", "PT_violation_g10",
@@ -318,12 +257,14 @@ def fig_pretrend(degree, path):
 
 REGENERATED = ["fig_sweep.pdf", "fig_sqrtn.pdf", "fig_calibration.pdf",
                "fig_surface.pdf", "fig_surface_sweep.pdf",
-               "fig_es_methods.pdf", "fig_es_bias.pdf", "fig_smalln.pdf",
-               "fig_pretrend.pdf", "fig_pretrend_d3.pdf"]
+               "fig_event_study.pdf",
+               "fig_es_methods.pdf", "fig_es_bias.pdf", "fig_smalln.pdf"]
 
 
-def main(include_historical=False):
-    os.makedirs(FIG, exist_ok=True)
+def main(include_historical=False, out_dir=None, mirror_jbes=False):
+    out_dir = out_dir or FIG
+    os.makedirs(out_dir, exist_ok=True)
+    ma.FIG = out_dir
     _register_styles()
     met = _combined_met()
     ma.met = met
@@ -334,24 +275,35 @@ def main(include_historical=False):
     ma.fig_calibration()
     ma.fig_surface()
     ma.fig_surface_sweep()
+    ma.fig_event_study()
     ma.fig_es_methods()
     ma.fig_es_bias()
-    ms.make_figure(met, _combined_surf(), os.path.join(FIG, "fig_smalln.pdf"))
+    ms.make_figure(met, _combined_surf(), os.path.join(out_dir, "fig_smalln.pdf"))
+    names = list(REGENERATED)
     if include_historical:
-        fig_pretrend(1, os.path.join(FIG, "fig_pretrend.pdf"))
-        fig_pretrend(3, os.path.join(FIG, "fig_pretrend_d3.pdf"))
-    for name in REGENERATED:
-        if name.startswith("fig_pretrend") and not include_historical:
-            continue
-        shutil.copy(os.path.join(FIG, name), os.path.join(SIMFIG, name))
-        print("  -> sim_figures/" + name)
-    shutil.copy(os.path.join(FIG, "fig_smalln.pdf"),
-                os.path.join(IMAGES, "fig_smalln.pdf"))
-    print("  -> images/fig_smalln.pdf")
+        _load_ete()
+        ma.fig_ramp()
+        fig_pretrend(1, os.path.join(out_dir, "fig_pretrend.pdf"))
+        fig_pretrend(3, os.path.join(out_dir, "fig_pretrend_d3.pdf"))
+        names += ["fig_ramp.pdf", "fig_pretrend.pdf", "fig_pretrend_d3.pdf"]
+    if mirror_jbes:
+        os.makedirs(SIMFIG, exist_ok=True)
+        os.makedirs(IMAGES, exist_ok=True)
+        for name in names:
+            shutil.copy(os.path.join(out_dir, name), os.path.join(SIMFIG, name))
+            print("  -> mirrored sim_figures/" + name)
+        shutil.copy(os.path.join(out_dir, "fig_smalln.pdf"),
+                    os.path.join(IMAGES, "fig_smalln.pdf"))
+        print("  -> mirrored images/fig_smalln.pdf")
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", default=FIG,
+                        help="Output directory (default: results/figures)")
     parser.add_argument("--include-historical", action="store_true")
-    main(parser.parse_args().include_historical)
+    parser.add_argument("--mirror-jbes", action="store_true",
+                        help="Also copy generated PDFs to ../JBES_Submission/")
+    args = parser.parse_args()
+    main(args.include_historical, out_dir=args.out_dir, mirror_jbes=args.mirror_jbes)

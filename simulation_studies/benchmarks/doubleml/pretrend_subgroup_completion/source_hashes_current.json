@@ -1,0 +1,10 @@
+{
+  "source/local_runner.py": "d89bbf750ccbd53670a56fc5d172f8248137918353538f18cb91b4933b4f298c",
+  "source/generate_panels.py": "f37f69a95f7eb5575fead040551a9c1c523cc7e1ff930f28a35e84720554cd0d",
+  "source/DoubleML_pretrend.R": "310ed6707adf451e71c13667a4a732fbd6e929f9b071e3f32092a4d164370dc5",
+  "source/fit_tasks.R": "c98d374230b4f5f738d7e7cdc5ed435f6918c6448ca41be0c24ff7777246b0c0",
+  "source/did_bcf_revision/config.py": "0cc9c14748b97b8c6bfc7c2e510139c6c22700f23655bc0d0b10b6009d94f666",
+  "source/did_bcf_revision/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source/did_bcf_revision/dgps.py": "4d2d87c192da5c4574fc08953a91a10be9dedb64785468405fd30dd16799e067",
+  "source/did_bcf_revision/exports.py": "2777e06da3ca2a2af8ddf6864b47bb6fccaa2781fd464a2524495150845f0740"
+}

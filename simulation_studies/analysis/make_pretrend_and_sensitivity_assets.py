@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Publish validated non-main simulation tables and figures.
 
-The script reads the repaired overlay from ``Results/aggregated_repaired_20261026``
+The script reads the repaired overlay from ``simulation_studies/results/aggregated``
 by default. It requires a PASS provenance record covering the full 9,227-unit
 collection before creating any outputs. Generated paper assets are mirrored in
 ``Results/tables`` and ``Results/figures``.
+
+Use ``--pretrend-only`` to regenerate only the three pre-trend tables.
 
 Required method labels in ``pretrend_summary.csv`` must identify repaired raw
 pretrend estimates, historical reference-fold pretrend estimates, and the
@@ -103,6 +105,12 @@ SCENARIO_LABELS = {
     "het040": ("Cancelling heterogeneity 0.40", "Heterogeneous, aggregate cancels"),
 }
 
+PRETREND_METHODS = ("repaired", "twfe", "synthdid", "did_dr", "did2s", "doubleml", "wang")
+PRETREND_HEADERS = (
+    "DiD-BCF", r"\shortstack{TWFE\\event study}",
+    r"\shortstack{Synthetic\\DiD}", "CS", "did2s", "DoubleML", "grf-DiD",
+)
+
 
 class AssetError(RuntimeError):
     """Raised when inputs do not support a reproducible publication build."""
@@ -110,13 +118,34 @@ class AssetError(RuntimeError):
 
 def parse_args() -> argparse.Namespace:
     script = Path(__file__).resolve()
-    results_dir = script.parents[1]
+    sim_dir = script.parents[1]
+    results_dir = sim_dir / "results"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--input",
         type=Path,
-        default=results_dir / "aggregated_repaired_20261026",
+        default=results_dir / "aggregated",
         help="Overlay directory containing provenance.json and the three CSV files.",
+    )
+    parser.add_argument(
+        "--out-tables",
+        type=Path,
+        default=results_dir / "tables",
+        help="Output directory for LaTeX tables (default: results/tables).",
+    )
+    parser.add_argument(
+        "--out-figures",
+        type=Path,
+        default=results_dir / "figures",
+        help="Output directory for PDF figures (default: results/figures).",
+    )
+    parser.add_argument(
+        "--mirror-jbes", action="store_true",
+        help="Also copy generated assets to ../JBES_Submission/sim_{tables,figures}/.",
+    )
+    parser.add_argument(
+        "--pretrend-only", action="store_true",
+        help="Write only pre-trend tables, leaving other tables and all figures untouched.",
     )
     return parser.parse_args()
 
@@ -246,6 +275,8 @@ def _require_columns(frame: pd.DataFrame, required: set[str], name: str) -> None
 
 def method_kind(value: Any) -> str:
     name = _normal(value)
+    if name in {"synthdid", "diddr", "did2s", "doubleml", "wang"}:
+        return {"diddr": "did_dr"}.get(name, name)
     if "twfe" in name or name in {"placebo", "marginalplacebo", "twfeeventstudy"}:
         return "twfe"
     if "referencefold" in name or "reffold" in name:
@@ -358,7 +389,7 @@ def prepare_pretrend(summary: pd.DataFrame) -> pd.DataFrame:
     frame["method_kind"] = frame["method"].map(method_kind)
     frame["scenario_kind"] = frame["setting"].map(scenario_kind)
     frame = frame[frame["linearity_degree"].isin((1.0, 3.0))].copy()
-    frame = frame[frame["method_kind"].isin(("repaired", "reference_fold", "twfe"))].copy()
+    frame = frame[frame["method_kind"].isin((*PRETREND_METHODS, "reference_fold"))].copy()
     if frame.empty:
         raise AssetError("pretrend_summary.csv has no degree-1 or degree-3 rows.")
     if set(frame["scenario_kind"].unique()) != set(SCENARIO_ORDER):
@@ -381,7 +412,7 @@ def prepare_pretrend(summary: pd.DataFrame) -> pd.DataFrame:
             raise AssetError(f"pretrend_summary.csv is missing degree {int(degree)}.")
         for scenario in SCENARIO_ORDER:
             rows = subset[subset["scenario_kind"] == scenario]
-            for required_method in ("repaired", "reference_fold", "twfe"):
+            for required_method in (*PRETREND_METHODS, "reference_fold"):
                 selected = rows[rows["method_kind"] == required_method]
                 if len(selected) != 1:
                     raise AssetError(
@@ -494,89 +525,75 @@ def get_row(frame: pd.DataFrame, degree: float, scenario: str, method: str) -> p
 
 def make_supplement_table(frame: pd.DataFrame, degree: float) -> str:
     lines = [
-        r"\begin{tabular}{lllr rrr r r r}",
+        r"\setlength{\tabcolsep}{4pt}",
+        r"\begin{tabular}{lrrrrrrr}",
         r"\toprule",
-        r"Scenario & Method & Violation & True slope & Slope & Contrast & Any-$k$ & Bias & Coverage & TWFE \\",
+        "Scenario & " + " & ".join(PRETREND_HEADERS) + r" \\",
         r"\midrule",
     ]
     for scenario in SCENARIO_ORDER:
-        repaired = get_row(frame, degree, scenario, "repaired")
-        refold = get_row(frame, degree, scenario, "reference_fold")
-        twfe = get_row(frame, degree, scenario, "twfe")
-        label, violation = SCENARIO_LABELS[scenario]
-        true_slope = fmt_num(repaired["mean_true"], 3)
-        twfe_rate = fmt_num(twfe["slope_count"] / twfe["slope_n"], 3)
-        for index, (row, method_label) in enumerate(
-            ((repaired, "Repaired"), (refold, "Ref. fold (hist.)"))
-        ):
-            shown_label = label if index == 0 else ""
-            shown_violation = violation if index == 0 else ""
-            cells = (
-                shown_label,
-                method_label,
-                shown_violation,
-                true_slope if index == 0 else "",
-                fmt_num(row["slope_count"] / row["slope_n"], 3),
-                fmt_rate(row, "subgroup_detect"),
-                fmt_rate(row, "anyk_detect"),
-                fmt_rate(row, "slope_bias"),
-                fmt_rate(row, "slope_cover95"),
-                twfe_rate if index == 0 else "",
-            )
-            lines.append(" & ".join(cells) + r" \\")
-        lines.append(r"\addlinespace[2pt]")
-    lines.pop()  # The final rule follows the last scenario without extra spacing.
+        label = SCENARIO_LABELS[scenario][0]
+        cells = [label]
+        for method in PRETREND_METHODS:
+            row = get_row(frame, degree, scenario, method)
+            cells.append(" / ".join(rejection_percent(row, metric)
+                                    for metric in ("slope", "subgroup", "anyk")))
+        lines.append(" & ".join(cells) + r" \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
-    if degree == 3.0:
-        lines.insert(
-            -2,
-            r"\multicolumn{10}{l}{\footnotesize Historical TWFE uses 150 replications for cancelling heterogeneity 0.20 and 200 otherwise.} \\",
-        )
     return "\n".join(lines) + "\n"
 
 
+def rejection_percent(row: pd.Series, metric: str) -> str:
+    n = row[f"{metric}_n"]
+    rate = row[f"{metric}_detect"]
+    if pd.isna(n) or n == 0:
+        if pd.notna(rate):
+            raise AssetError(f"A {metric} rate is present without available replications.")
+        return "NA"
+    if not float(n).is_integer() or not 0 < n <= EXPECTED_REPS:
+        raise AssetError(f"Invalid available-replication count for {metric}: {n}.")
+    if pd.isna(rate) or not 0 <= rate <= 1:
+        raise AssetError(f"Invalid available rejection rate for {metric}: {rate}.")
+    return f"{100 * rate:.1f}"
+
+
 def make_main_pretrend_table(frame: pd.DataFrame) -> str:
-    rows = [
-        ("hold", "PT holds"),
-        ("conditional", "Conditional PT only"),
-        ("g005", "Group slope 0.05"),
-        ("g010", "Group slope 0.10"),
-        ("g020", "Group slope 0.20"),
-        ("g040", "Group slope 0.40"),
-        ("a20", "Unit-effect slope 0.20"),
+    blocks = [
+        ("A. Size under parallel trends (slope rule)", "slope", [
+            ("hold", "Unconditional PT"), ("conditional", "Conditional PT only")]),
+        ("B. Power against linear trends (slope rule)", "slope", [
+            ("hold", "Slope 0.00"), ("g005", "Slope 0.05"),
+            ("g010", "Slope 0.10"), ("g020", "Slope 0.20"), ("g040", "Slope 0.40")]),
+        (r"C. Cancelling subgroup trends ($X_1$ contrast rule)", "subgroup", [
+            ("hold", "No violation"), ("het010", r"Slopes $\pm 0.10$"),
+            ("het020", r"Slopes $\pm 0.20$"), ("het040", r"Slopes $\pm 0.40$")]),
     ]
     lines = [
         r"\begin{table}[htbp]",
-        r"\centering",
-        r"\small",
-        r"\caption{Pre-trend rejection frequencies at $d=1$, based on 200 replications per setting. The TWFE placebo uses a separate, unpaired replication stream.}",
+        r"\centering\spacingset{1}\small",
+        r"\caption{Empirical rejection percentages for the pre-treatment implications of $H_0$: conditional parallel trends, at nominal 5\% level and $d=1$. Each available entry uses 200 replications. CS denotes Callaway--Sant'Anna; NA denotes an unavailable subgroup test, rather than zero rejection. TWFE is evaluated on an independent set of 200 replications.}",
         r"\label{tab:pretrend_main}",
-        r"\spacingset{1}",
-        r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{lrrr}",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\resizebox{\linewidth}{!}{%",
+        r"\begin{tabular}{lrrrrrrr}",
         r"\toprule",
-        r"Scenario & True slope & DiD-BCF & TWFE placebo \\",
-        r"\midrule",
+        "Scenario & " + " & ".join(PRETREND_HEADERS) + r" \\",
     ]
-    for scenario, label in rows:
-        raw = get_row(frame, 1.0, scenario, "repaired")
-        twfe = get_row(frame, 1.0, scenario, "twfe")
-        lines.append(
-            " & ".join(
-                (
-                    label,
-                    fmt_num(raw["mean_true"], 3),
-                    fmt_num(raw["slope_count"] / raw["slope_n"], 3),
-                    fmt_num(twfe["slope_count"] / twfe["slope_n"], 3),
-                )
-            )
-            + r" \\"
-        )
+    for title, metric, scenarios in blocks:
+        lines.extend((r"\midrule", r"\multicolumn{8}{l}{\textit{" + title + r"}} \\"))
+        for scenario, label in scenarios:
+            cells = [label]
+            for method in PRETREND_METHODS:
+                row = get_row(frame, 1.0, scenario, method)
+                if row[f"{metric}_n"] not in (0, EXPECTED_REPS):
+                    raise AssetError("Main pre-trend table requires 200 replications per available entry.")
+                cells.append(rejection_percent(row, metric))
+            lines.append(" & ".join(cells) + r" \\")
     lines.extend(
         (
             r"\bottomrule",
-            r"\end{tabular}",
+            r"\end{tabular}}",
             r"\end{table}",
         )
     )
@@ -588,11 +605,11 @@ def make_prior_table(frame: pd.DataFrame) -> str:
         r"\begin{table}[htbp]",
         r"\centering",
         r"\scriptsize",
-        r"\caption{Prior-rate sensitivity of pooled ATT estimates. Each cell uses 100 replications; the rate-1 results are from the completed main grid.}",
+        r"\caption{Prior-rate sensitivity of pooled ATT estimates. Each cell uses 100 replications; the baseline rate-1 results match those from the canonical and sweep designs.}",
         r"\label{tab:prior_sensitivity}",
         r"\begin{tabular}{lrrr rrrr}",
         r"\toprule",
-        r"Error process & $N$ & Prior rate & Bias & RMSE & MAE & 95\% coverage & Mean 95\% length \\",
+        r"Error process & $n$ & Prior rate & Bias & RMSE & MAE & 95\% coverage & Mean 95\% length \\",
         r"\midrule",
     ]
     error_labels = {"iid": "Independent", "ar1": "AR(1)"}
@@ -637,7 +654,7 @@ def _profile_rows(frame: pd.DataFrame, degree: float, scenario: str) -> pd.DataF
     selected = frame[
         (frame["linearity_degree"] == degree)
         & (frame["scenario_kind"] == scenario)
-        & frame["method_kind"].isin(("repaired", "reference_fold"))
+        & (frame["method_kind"] == "repaired")
     ].copy()
     if selected.empty:
         return selected
@@ -645,9 +662,6 @@ def _profile_rows(frame: pd.DataFrame, degree: float, scenario: str) -> pd.DataF
     selected = selected.sort_values(["x_numeric", "estimand_id", "method_kind"])
     if selected["estimand_id"].nunique() < 2:
         raise AssetError(f"Lead profile for degree {int(degree)}, {scenario} needs at least two leads.")
-    methods = set(selected["method_kind"].unique())
-    if methods != {"repaired", "reference_fold"}:
-        raise AssetError(f"Lead profile for degree {int(degree)}, {scenario} must include repaired and reference-fold rows.")
     return selected
 
 
@@ -676,7 +690,7 @@ def _plot_rejection_panel(ax: plt.Axes, frame: pd.DataFrame, degree: float) -> N
         fmt="o-",
         capsize=2.5,
         color="#1f5a94",
-        label="Repaired diagnostic",
+        label="DiD-BCF diagnostic",
         linewidth=1.5,
         markersize=4,
     )
@@ -728,31 +742,30 @@ def _plot_profiles(ax: plt.Axes, frame: pd.DataFrame, degree: float) -> None:
         ),
         ignore_index=True,
     )
-    palette = {"repaired": "#1f5a94", "reference_fold": "#a34a2a"}
-    method_label = {"repaired": "Repaired", "reference_fold": "Reference fold (historical)"}
+    palette = {"repaired": "#1f5a94"}
+    method_label = {"repaired": "DiD-BCF"}
     scenario_label = {"hold": "PT holds", "g020": "Group slope 0.20"}
     line_style = {"hold": "-", "g020": "--"}
     for scenario in ("hold", "g020"):
-        for method in ("repaired", "reference_fold"):
-            rows = profiles[
-                (profiles["scenario_kind"] == scenario)
-                & (profiles["method_kind"] == method)
-            ].sort_values("x_numeric")
-            if rows.empty:
-                raise AssetError(f"Missing {method} lead profile for degree {int(degree)}, {scenario}.")
-            # These error bars are empirical SDs of replication errors, not confidence intervals.
-            ax.errorbar(
-                rows["x_numeric"],
-                rows["estimate"],
-                yerr=rows["empirical_sd_error"],
-                fmt="o" if scenario == "hold" else "s",
-                linestyle=line_style[scenario],
-                color=palette[method],
-                capsize=2,
-                linewidth=1.25,
-                markersize=3.5,
-                label=f"{method_label[method]}, {scenario_label[scenario]}",
-            )
+        rows = profiles[
+            (profiles["scenario_kind"] == scenario)
+            & (profiles["method_kind"] == "repaired")
+        ].sort_values("x_numeric")
+        if rows.empty:
+            raise AssetError(f"Missing repaired lead profile for degree {int(degree)}, {scenario}.")
+        # These error bars are empirical SDs of replication errors, not confidence intervals.
+        ax.errorbar(
+            rows["x_numeric"],
+            rows["estimate"],
+            yerr=rows["empirical_sd_error"],
+            fmt="o" if scenario == "hold" else "s",
+            linestyle=line_style[scenario],
+            color=palette["repaired"],
+            capsize=2,
+            linewidth=1.25,
+            markersize=3.5,
+            label=f"{method_label['repaired']}, {scenario_label[scenario]}",
+        )
     # True lead profiles are shared across the two estimators for a given design.
     for scenario, color in (("hold", "#555555"), ("g020", "#777777")):
         rows = profiles[profiles["scenario_kind"] == scenario].sort_values("x_numeric")
@@ -793,7 +806,7 @@ def make_pretrend_figure(frame: pd.DataFrame, profiles: pd.DataFrame, degree: fl
         fig.text(
             0.5,
             -0.055,
-            "Repaired and reference-fold rows use 200 replications; historical TWFE uses 150 for cancelling heterogeneity 0.20 and 200 otherwise.",
+            "DiD-BCF rows use 200 replications; historical TWFE uses 150 for cancelling heterogeneity 0.20 and 200 otherwise.",
             ha="center",
             fontsize=7.5,
         )
@@ -871,13 +884,12 @@ def build_artifacts(
     summary: pd.DataFrame,
     profiles: pd.DataFrame,
     prior: pd.DataFrame,
-    repo_root: Path,
+    out_tables: Path,
+    out_figures: Path,
+    jbes_root: Path | None = None,
 ) -> dict[Path, bytes]:
-    artifacts: dict[Path, bytes] = {}
+    artifacts = build_pretrend_tables(summary, out_tables, jbes_root)
     table_assets = {
-        "tab_pretrend.tex": make_supplement_table(summary, 1.0),
-        "tab_pretrend_d3.tex": make_supplement_table(summary, 3.0),
-        "tab_pretrend_main.tex": make_main_pretrend_table(summary),
         "tab_prior_sensitivity.tex": make_prior_table(prior),
     }
     figure_assets = {
@@ -885,25 +897,62 @@ def build_artifacts(
         "fig_pretrend_d3.pdf": make_pretrend_figure(summary, profiles, 3.0),
         "fig_prior_sensitivity.pdf": make_prior_figure(prior),
     }
-    for name, content in table_assets.items():
-        artifacts[repo_root.parent / "JBES_Submission" / "sim_tables" / name] = content.encode("utf-8")
-        artifacts[repo_root / "Simulation_Studies_Revision" / "Results" / "tables" / name] = content.encode("utf-8")
-    for name, content in figure_assets.items():
-        artifacts[repo_root.parent / "JBES_Submission" / "sim_figures" / name] = content
-        artifacts[repo_root / "Simulation_Studies_Revision" / "Results" / "figures" / name] = content
+    tab_dirs = [out_tables]
+    fig_dirs = [out_figures]
+    if jbes_root is not None:
+        tab_dirs.append(jbes_root / "sim_tables")
+        fig_dirs.append(jbes_root / "sim_figures")
+    for directory in tab_dirs:
+        for name, content in table_assets.items():
+            artifacts[directory / name] = content.encode("utf-8")
+    for directory in fig_dirs:
+        for name, content in figure_assets.items():
+            artifacts[directory / name] = content
     return artifacts
+
+
+def build_pretrend_tables(
+    summary: pd.DataFrame,
+    out_tables: Path,
+    jbes_root: Path | None = None,
+) -> dict[Path, bytes]:
+    tables = {
+        "tab_pretrend.tex": make_supplement_table(summary, 1.0),
+        "tab_pretrend_d3.tex": make_supplement_table(summary, 3.0),
+        "tab_pretrend_main.tex": make_main_pretrend_table(summary),
+    }
+    dirs = [out_tables]
+    if jbes_root is not None:
+        dirs.append(jbes_root / "sim_tables")
+    return {
+        directory / name: content.encode("utf-8")
+        for directory in dirs
+        for name, content in tables.items()
+    }
 
 
 def main() -> int:
     args = parse_args()
     input_dir = args.input.expanduser().resolve()
-    repo_root = Path(__file__).resolve().parents[3]
+    out_tables = args.out_tables.expanduser().resolve()
+    out_figures = args.out_figures.expanduser().resolve()
+    repo_root = Path(__file__).resolve().parents[2]
+    jbes_root = (repo_root.parent / "JBES_Submission") if args.mirror_jbes else None
     try:
+        if args.pretrend_only:
+            validate_provenance(input_dir / "provenance.json")
+            summary_raw = pd.read_csv(input_dir / "pretrend_summary.csv")
+            _require_columns(summary_raw, SUMMARY_COLUMNS, "pretrend_summary.csv")
+            artifacts = build_pretrend_tables(prepare_pretrend(summary_raw), out_tables, jbes_root)
+            for path, content in artifacts.items():
+                atomic_write(path, content)
+            print(f"Validated provenance and wrote {len(artifacts)} pre-trend table files.")
+            return 0
         summary_raw, profiles_raw, prior_raw = read_inputs(input_dir)
         summary = prepare_pretrend(summary_raw)
         profiles = prepare_profiles(profiles_raw)
         prior = prepare_prior(prior_raw)
-        artifacts = build_artifacts(summary, profiles, prior, repo_root)
+        artifacts = build_artifacts(summary, profiles, prior, out_tables, out_figures, jbes_root)
         for path, content in artifacts.items():
             atomic_write(path, content)
     except AssetError as exc:
@@ -912,7 +961,7 @@ def main() -> int:
     except Exception as exc:
         print(f"Publication assets not written: unexpected error: {exc}", file=sys.stderr)
         return 1
-    print(f"Validated provenance and wrote {len(artifacts)} mirrored publication assets.")
+    print(f"Validated provenance and wrote {len(artifacts)} publication asset files.")
     return 0
 
 

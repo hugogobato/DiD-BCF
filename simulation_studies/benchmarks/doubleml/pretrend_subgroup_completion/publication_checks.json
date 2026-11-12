@@ -1,0 +1,12 @@
+{
+  "contrast_R_reference.csv": "PASS",
+  "partial_contrast_R_reference.csv": "PASS",
+  "aggregate_PRE_rows_preserved_exactly": 28000,
+  "aggregated_preexisting_metrics_preserved": "PASS",
+  "aggregated_repaired_20261014_preexisting_metrics_preserved": "PASS",
+  "aggregated_repaired_20261026_preexisting_metrics_preserved": "PASS",
+  "tab_pretrend_main.tex_mirrored": "PASS",
+  "tab_pretrend.tex_mirrored": "PASS",
+  "tab_pretrend_d3.tex_mirrored": "PASS",
+  "validation": "PASS"
+}

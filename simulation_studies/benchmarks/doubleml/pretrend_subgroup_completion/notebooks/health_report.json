@@ -1,0 +1,572 @@
+[
+  {
+    "browser": "chrome",
+    "account_idx": 0,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_01.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1W6rQNebdDcqGm3_dZpe1QTzHdOsVXVwJ",
+    "status": "LAUNCHED",
+    "elapsed_sec": 10.89,
+    "launch_ts": 1794308169.389952,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 1,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_02.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1al2A6jl3XD3TcjJwON5OSOok9-sYbyuM?authuser=1",
+    "status": "LAUNCHED",
+    "elapsed_sec": 9.99,
+    "launch_ts": 1794308170.245482,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 2,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_03.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1JP9peJcMAWCRkgaXC6RGJdzT6gH_IjZV?authuser=2",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.25,
+    "launch_ts": 1794308177.6414685,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 3,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_04.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1dXrzcnESlk__d8Jb4bFOXXOOirsYwXOj?authuser=3",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.91,
+    "launch_ts": 1794308178.1554217,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 4,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_05.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1AZFitRuBbTeIhLBjoxW8a737KZdm3dBf?authuser=4",
+    "status": "LAUNCHED",
+    "elapsed_sec": 10.16,
+    "launch_ts": 1794308187.798624,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 5,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_06.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1RqX8ozRBZh2dvA9y920hbIXwGk84GEod?authuser=5",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.78,
+    "launch_ts": 1794308185.935221,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 6,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_07.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1sLQnUkdfSjIqOZNOEc5U6zOPPQ-6g1CS?authuser=6",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.43,
+    "launch_ts": 1794308194.3685555,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 7,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_08.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1njXK_w87vyD8yAU5tbTwmdQcNIWEULS2?authuser=7",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.47,
+    "launch_ts": 1794308195.272108,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 8,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_09.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1w6-9lUFngwCwYf-EDhIOwWVlEyNobvLf?authuser=8",
+    "status": "LAUNCHED",
+    "elapsed_sec": 9.63,
+    "launch_ts": 1794308204.0015228,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 9,
+    "slot_idx": 1,
+    "notebook": "DoubleML_pretrend_subgroups_10.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1rZbsEeaZV-QknpQDq74NWsmlL7We2YPb?authuser=9",
+    "status": "LAUNCHED",
+    "elapsed_sec": 9.71,
+    "launch_ts": 1794308204.9841554,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 0,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_11.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/19o_mvCF6RCdrHPC69Bx9D8lufi38pWOP",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.62,
+    "launch_ts": 1794308212.6258197,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 1,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_12.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1wYVPxO-eXTI4PMzDIFAOqCXlajueuG8v?authuser=1",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.96,
+    "launch_ts": 1794308212.9477856,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 2,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_13.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1lTketvZhuWmw5cpMY0mreuUHEBAUUHFm?authuser=2",
+    "status": "LAUNCHED",
+    "elapsed_sec": 10.15,
+    "launch_ts": 1794308222.777443,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 3,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_14.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/16gMH28W2TXYhgAqK8Gq2d0S_f8sFCMbO?authuser=3",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.43,
+    "launch_ts": 1794308221.3784902,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused hovered [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused hovered []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 4,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_15.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1bcZ8WdSyXikUM33jh9y2W85yaSLRFpJc?authuser=4",
+    "status": "LAUNCHED",
+    "elapsed_sec": 9.6,
+    "launch_ts": 1794308230.9824734,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 5,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_16.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1cD9-WsAJn_ynbTRGo9PpJSs6Tm47aS-b?authuser=5",
+    "status": "LAUNCHED",
+    "elapsed_sec": 9.33,
+    "launch_ts": 1794308232.112279,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 6,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_17.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1Em3WY6dSLWhfi5nL7BSHXmg_Zg0vqJcX?authuser=6",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.39,
+    "launch_ts": 1794308239.3729076,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 7,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_18.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1vQnVSY7p-ZOR8lomQtb99P5u3w4wQeFe?authuser=7",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.74,
+    "launch_ts": 1794308239.849943,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 8,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_19.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1Pm6wJaXfl8PMOc3kbPI59zAmTLRz4W7L?authuser=8",
+    "status": "LAUNCHED",
+    "elapsed_sec": 10.6,
+    "launch_ts": 1794308249.9745512,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 9,
+    "slot_idx": 2,
+    "notebook": "DoubleML_pretrend_subgroups_20.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1WdZ178hCQCpLfg-TDQVrSsnWcHZLCCIE?authuser=9",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.26,
+    "launch_ts": 1794308247.1051574,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 0,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_21.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1GiyskM2ngJmJFT5jBevLENiOtGFpBbql",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.2,
+    "launch_ts": 1794308255.3098874,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 1,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_22.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1MAQyPVZ5OfVFhBtyngvZIuzrhTjB7YKL?authuser=1",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.16,
+    "launch_ts": 1794308258.1344173,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 2,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_23.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1TxwkLL3tDPr0DZ7cgkNVYvGFwKpk2Ifb?authuser=2",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.11,
+    "launch_ts": 1794308263.420788,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 3,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_24.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1Ov_wu7ih6kv93NU6vRAooSDzHN8Vt17x?authuser=3",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.51,
+    "launch_ts": 1794308266.6475766,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 4,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_25.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1YV5vgn7JeOTvoQ04dvCW4YTk2I81nU7f?authuser=4",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.22,
+    "launch_ts": 1794308271.6436236,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 5,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_26.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/14bxQ5DYnPywaPFGxfK85BJ9iAXBrmULq?authuser=5",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.05,
+    "launch_ts": 1794308274.6928592,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 6,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_27.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1EW7kEXoXuL5xPfsAX7bMdviGaSe1cpa5?authuser=6",
+    "status": "LAUNCHED",
+    "elapsed_sec": 8.15,
+    "launch_ts": 1794308279.7951436,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 7,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_28.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1HD9RoxA3YHJnfatmUuYiqG74DppVXNkq?authuser=7",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.92,
+    "launch_ts": 1794308282.6151986,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 8,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_29.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1UU4Wx8DCoBT4ZZh940HUnR55XcLa-rzI?authuser=8",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.89,
+    "launch_ts": 1794308287.68775,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused  [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused  []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  },
+  {
+    "browser": "chrome",
+    "account_idx": 9,
+    "slot_idx": 3,
+    "notebook": "DoubleML_pretrend_subgroups_30.ipynb",
+    "drive_url": "https://colab.research.google.com/drive/1GgHx0RKm5kFPtTaOb956HFbmq6ZQRcXj?authuser=9",
+    "status": "LAUNCHED",
+    "elapsed_sec": 7.36,
+    "launch_ts": 1794308289.9713228,
+    "health": "RUNNING_OK",
+    "reason": "Cell active (cell-execution focused [] cell-execution [] cell-execution animating running [] cell-execution pending [])",
+    "last_log": "",
+    "run_states": [
+      "cell-execution focused []",
+      "cell-execution []",
+      "cell-execution animating running []",
+      "cell-execution pending []"
+    ]
+  }
+]

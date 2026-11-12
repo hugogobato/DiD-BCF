@@ -2,7 +2,7 @@
 
 These links open the published loose notebooks. Uploading the individual `.ipynb` files remains supported. Use CPU runtimes, up to 48 simultaneous notebooks, and run one wave at a time. Each notebook targets about eight hours, downloads one compact metrics ZIP, and can checkpoint to Drive when `USE_DRIVE=True`. See [the upload guide](UPLOAD_GUIDE.md) for resume and collection.
 
-The links pin the notebook release; the notebooks themselves pin the sealed helper commit `30b165b27610dc4b2c406a9d64281d77e660257a`.
+The links pin the historical notebook release commit `0190f8b0a7ae85ba0442bf35cbf6151093a475c5` (under the pre-reorganization path `Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014/Colab/`); the notebooks themselves pin the sealed helper commit `30b165b27610dc4b2c406a9d64281d77e660257a`. Both commits remain intentionally immutable so external Colab launch links and SHA-verified sparse checkouts continue to work unchanged.
 
 | Shard | Wave 1 (48 notebooks) | Wave 2 (48 notebooks) | Wave 3 (36 notebooks) |
 | ---: | --- | --- | --- |

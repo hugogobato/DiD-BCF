@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Headless CLI for the TWFE / OLS benchmark -- the same engine the per-DGP
-notebooks in ``TWFE/`` use.  Pure numpy/pandas (no stochtree), so it runs on a
+notebooks in ``benchmarks/twfe/`` use.  Pure numpy/pandas (no stochtree), so it runs on a
 laptop; parallelise replications with ``--jobs``.
 
 Examples
 --------
-    python scripts/run_twfe.py --experiment D_staggered --reps 200 --jobs 8
+    python scripts/run_twfe.py --experiment staggered_baseline_dynamics --reps 200 --jobs 8
     python scripts/run_twfe.py --all
 """
 

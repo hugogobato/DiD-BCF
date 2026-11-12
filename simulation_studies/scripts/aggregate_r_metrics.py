@@ -1,27 +1,16 @@
 #!/usr/bin/env python3
-"""Bring the R benchmarks into the *decomposed*-metric table (B2).
+"""Bring the R benchmarks into the *decomposed*-metric table.
 
-The R estimators (``R_code/<scen>_datasets/*.R``) already save per-iteration
+The R estimators (``benchmarks/r_estimators/<slug>/*.R``) already save per-iteration
 RMSE/MAE/MAPE (the "Metrics" sheet) and the per-cell ``estimate / se / true``
-(the "Estimates" sheet) -- but nothing computes their **coverage, interval
-length, bias, variance or Monte-Carlo SEs**, so they cannot be compared with
-DiD-BCF on those axes (a key Reviewer-2 ask).
+(the "Estimates" sheet) -- this script computes their coverage, interval length,
+bias, variance, and Monte-Carlo SEs using :mod:`did_bcf_revision.metrics`.
+CI bounds for the R methods are the normal pivot ``estimate +/- z*se`` (the same
+convention the R ``sig`` flag uses), which is what those frequentist estimators
+report.
 
-This script reads each ``*_GATE_and_PValues_linearity_degree=<d>.xlsx`` (or the
-``*_Estimates_/_Metrics_*.csv`` fallback), maps the per-cell estimates onto the
-same per-replication schema the DiD-BCF/TWFE pipeline uses, and reuses
-:mod:`did_bcf_revision.metrics` -- so the metric definitions live in exactly one
-place.  CI bounds for the R methods are the normal pivot ``estimate +/- z*se``
-(the same convention the R ``sig`` flag uses), which is what those frequentist
-estimators report.
-
-Writes:
-
-* ``Results/metrics_r_long.csv``    -- decomposed metrics for the R benchmarks
-                                       (one row per dgp/setting/N/estimand/method);
-* ``Results/metrics_r_surface.csv`` -- their RMSE/MAE/MAPE surface table
-                                       (mean +/- SD across runs), comparable to
-                                       ``Results/metrics_surface.csv``.
+Writes ``metrics_r_long.csv`` and ``metrics_r_surface.csv`` to ``--results``
+(default: ``results/``).
 
 Run after the R scripts have produced their outputs.
 """
@@ -44,8 +33,8 @@ from did_bcf_revision import config as cfg
 from did_bcf_revision import metrics as M
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESULTS_DIR = os.path.join(ROOT, "Results")
-RCODE_DIR = os.path.join(ROOT, "R_code")
+RESULTS_DIR = os.path.join(ROOT, "results")
+RCODE_DIR = os.path.join(ROOT, "benchmarks", "r_estimators")
 
 _Z90, _Z95 = 1.6448536269514722, 1.959963984540054
 # Map an R output file prefix to the method label used in the tables.
@@ -107,10 +96,13 @@ def _read_pair(folder: str, method_prefix: str, d: int):
 
 
 def collect(rcode_dir: str = RCODE_DIR):
-    """Walk R_code/<scen>_datasets/ and assemble one tidy summaries frame."""
+    """Walk benchmarks/r_estimators/<slug>/ and assemble one tidy summaries frame."""
     summ_rows = []
-    for scen_dir in sorted(glob.glob(os.path.join(rcode_dir, "*_datasets"))):
-        scen = os.path.basename(scen_dir).replace("_datasets", "")
+    for scen_dir in sorted(glob.glob(os.path.join(rcode_dir, "*"))):
+        if not os.path.isdir(scen_dir):
+            continue
+        scen_raw = os.path.basename(scen_dir)
+        scen = cfg.SLUG_TO_SCENARIO.get(scen_raw, scen_raw.replace("_datasets", ""))
         try:
             exp = cfg.get_experiment(scen)
             dgp, base_N = exp.dgp, int(cfg.BASE_N)
@@ -159,7 +151,7 @@ def main():
     summaries = collect(args.rcode)
     if summaries.empty:
         sys.exit("No R benchmark outputs found. Run the R scripts in "
-                 "R_code/<scenario>_datasets/ first.")
+                 "benchmarks/r_estimators/<slug>/ first.")
     print(f"Assembled {len(summaries)} R benchmark rows "
           f"({summaries['method'].nunique()} methods).")
 

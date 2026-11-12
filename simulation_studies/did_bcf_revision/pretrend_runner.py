@@ -31,7 +31,7 @@ from .posterior_correction import corrected_estimands
 from .runner import fit_any
 from . import config as cfg
 
-RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 _GENERATORS = {"canonical": generate_canonical_did, "staggered": generate_staggered_did}
 
 

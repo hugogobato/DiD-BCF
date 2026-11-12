@@ -1,35 +1,17 @@
-\begin{tabular}{lllr rrr r r r}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
 \toprule
-Scenario & Method & Violation & True slope & Slope & Contrast & Any-$k$ & Bias & Coverage & TWFE \\
+Scenario & DiD-BCF & \shortstack{TWFE\\event study} & \shortstack{Synthetic\\DiD} & CS & did2s & DoubleML & grf-DiD \\
 \midrule
-Parallel trends hold & Repaired & None & 0.000 & 0.040 & 0.005 & 0.025 & 0.039 & 0.975 & 0.045 \\
- & Ref. fold (hist.) &  &  & 0.105 & 0.000 & 0.040 & 0.061 & 0.890 &  \\
-\addlinespace[2pt]
-Conditional PT only & Repaired & Unconditional-only difference & 0.000 & 0.080 & 0.000 & 0.030 & 0.055 & 0.950 & 0.755 \\
- & Ref. fold (hist.) &  &  & 0.275 & 0.000 & 0.120 & 0.102 & 0.725 &  \\
-\addlinespace[2pt]
-Group slope 0.05 & Repaired & Group trend, 0.05 & 0.050 & 0.205 & 0.005 & 0.090 & 0.030 & 0.970 & 0.100 \\
- & Ref. fold (hist.) &  &  & 0.375 & 0.005 & 0.180 & 0.052 & 0.925 &  \\
-\addlinespace[2pt]
-Group slope 0.10 & Repaired & Group trend, 0.10 & 0.100 & 0.525 & 0.005 & 0.360 & 0.023 & 0.970 & 0.250 \\
- & Ref. fold (hist.) &  &  & 0.600 & 0.000 & 0.410 & 0.037 & 0.930 &  \\
-\addlinespace[2pt]
-Group slope 0.20 & Repaired & Group trend, 0.20 & 0.200 & 0.930 & 0.005 & 0.865 & 0.015 & 0.960 & 0.700 \\
- & Ref. fold (hist.) &  &  & 0.940 & 0.010 & 0.930 & 0.026 & 0.935 &  \\
-\addlinespace[2pt]
-Group slope 0.40 & Repaired & Group trend, 0.40 & 0.400 & 1.000 & 0.005 & 1.000 & 0.008 & 0.955 & 1.000 \\
- & Ref. fold (hist.) &  &  & 1.000 & 0.010 & 1.000 & 0.003 & 0.960 &  \\
-\addlinespace[2pt]
-Unit-effect slope 0.20 & Repaired & Violation through unit effect & 0.207 & 0.915 & 0.005 & 0.845 & 0.014 & 0.980 & 0.705 \\
- & Ref. fold (hist.) &  &  & 0.945 & 0.005 & 0.890 & 0.024 & 0.965 &  \\
-\addlinespace[2pt]
-Cancelling heterogeneity 0.10 & Repaired & Heterogeneous, aggregate cancels & -0.000 & 0.040 & 0.030 & 0.020 & 0.041 & 0.950 & 0.045 \\
- & Ref. fold (hist.) &  &  & 0.100 & 0.025 & 0.035 & 0.060 & 0.895 &  \\
-\addlinespace[2pt]
-Cancelling heterogeneity 0.20 & Repaired & Heterogeneous, aggregate cancels & -0.001 & 0.050 & 0.525 & 0.040 & 0.043 & 0.950 & 0.055 \\
- & Ref. fold (hist.) &  &  & 0.190 & 0.365 & 0.095 & 0.067 & 0.840 &  \\
-\addlinespace[2pt]
-Cancelling heterogeneity 0.40 & Repaired & Heterogeneous, aggregate cancels & -0.001 & 0.110 & 1.000 & 0.070 & 0.046 & 0.940 & 0.065 \\
- & Ref. fold (hist.) &  &  & 0.185 & 1.000 & 0.110 & 0.068 & 0.840 &  \\
+Parallel trends hold & 4.0 / 0.5 / 2.5 & 4.5 / NA / 3.5 & 0.0 / 0.0 / 0.0 & 5.0 / 5.0 / 4.5 & 4.5 / 5.5 / 3.5 & 4.0 / 3.0 / 4.5 & 5.0 / 4.0 / 4.0 \\
+Conditional PT only & 8.0 / 0.0 / 3.0 & 75.5 / NA / 71.0 & 5.5 / 0.0 / 3.5 & 7.0 / 8.1 / 7.5 & 75.0 / 8.5 / 71.0 & 5.5 / 2.0 / 6.5 & 10.0 / 3.0 / 9.5 \\
+Group slope 0.05 & 20.5 / 0.5 / 9.0 & 10.0 / NA / 6.0 & 0.0 / 0.0 / 0.0 & 9.0 / 5.0 / 9.5 & 9.5 / 6.0 / 6.0 & 8.5 / 1.5 / 4.5 & 8.5 / 5.0 / 6.0 \\
+Group slope 0.10 & 52.5 / 0.5 / 36.0 & 25.0 / NA / 20.0 & 0.5 / 0.0 / 0.0 & 32.0 / 5.0 / 27.5 & 24.0 / 5.5 / 19.0 & 18.0 / 2.0 / 15.0 & 28.5 / 4.0 / 23.0 \\
+Group slope 0.20 & 93.0 / 0.5 / 86.5 & 70.0 / NA / 69.0 & 17.0 / 0.0 / 6.5 & 83.0 / 5.0 / 76.0 & 70.0 / 5.0 / 68.5 & 54.0 / 3.5 / 49.0 & 79.5 / 3.5 / 71.5 \\
+Group slope 0.40 & 100.0 / 0.5 / 100.0 & 100.0 / NA / 100.0 & 85.0 / 0.0 / 76.5 & 100.0 / 5.0 / 100.0 & 100.0 / 5.0 / 100.0 & 98.5 / 2.5 / 99.0 & 100.0 / 4.0 / 100.0 \\
+Unit-effect slope 0.20 & 91.5 / 0.5 / 84.5 & 70.5 / NA / 66.5 & 14.5 / 0.0 / 5.0 & 80.5 / 5.5 / 78.0 & 70.5 / 6.0 / 66.0 & 56.0 / 3.5 / 51.0 & 74.5 / 7.0 / 71.5 \\
+Cancelling heterogeneity 0.10 & 4.0 / 3.0 / 2.0 & 4.5 / NA / 3.5 & 0.0 / 3.5 / 0.0 & 4.5 / 32.0 / 4.5 & 4.0 / 23.5 / 3.5 & 3.5 / 11.5 / 3.5 & 5.5 / 27.5 / 4.0 \\
+Cancelling heterogeneity 0.20 & 5.0 / 52.5 / 4.0 & 5.5 / NA / 3.5 & 0.0 / 30.0 / 0.0 & 4.5 / 74.5 / 5.5 & 5.5 / 66.5 / 3.5 & 4.0 / 35.5 / 3.0 & 6.0 / 70.0 / 4.5 \\
+Cancelling heterogeneity 0.40 & 11.0 / 100.0 / 7.0 & 6.5 / NA / 4.5 & 0.0 / 91.5 / 0.0 & 6.0 / 100.0 / 5.0 & 6.5 / 100.0 / 4.5 & 5.5 / 93.5 / 3.5 & 6.5 / 100.0 / 6.5 \\
 \bottomrule
 \end{tabular}

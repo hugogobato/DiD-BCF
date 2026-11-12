@@ -1,0 +1,58 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Treatment effect estimands under staggered adoption with cohort- and event-time-varying effects ($d=1$, $N=200$, 100 replications).}
+\label{tab:staggered_main}
+\spacingset{0.94}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Estimator & Target & True & Bias & SD(err) & RMSE & Cov.\ 95\% \\
+\midrule
+DiD-BCF & ATT($k=0$) & 4.072 & 0.095 & 0.114 & 0.148 & 0.870 \\
+ & ATT($k=1$) & 5.701 & -0.025 & 0.122 & 0.125 & 0.970 \\
+ & ATT($k=2$) & 6.102 & -0.048 & 0.157 & 0.164 & 0.970 \\
+ & ATT($k=3$) & 6.046 & -0.374 & 0.223 & 0.435 & 0.660 \\
+\addlinespace[1.5pt]
+ & Pooled ATT & 5.300 & -0.033 & 0.108 & 0.112 & 0.960 \\
+\midrule
+TWFE & ATT($k=0$) & 4.069 & 0.196 & 0.146 & 0.245 & 0.930 \\
+ & ATT($k=1$) & 5.696 & -0.284 & 0.186 & 0.340 & 0.840 \\
+ & ATT($k=2$) & 6.103 & -0.460 & 0.255 & 0.526 & 0.830 \\
+ & ATT($k=3$) & 6.041 & -0.656 & 0.380 & 0.758 & 0.810 \\
+\addlinespace[1.5pt]
+ & Pooled ATT & 5.297 & -0.469 & 0.155 & 0.494 & 0.450 \\
+\midrule
+Callaway--Sant'Anna & ATT($k=0$) & 4.072 & -0.012 & 0.136 & 0.137 & 1.000 \\
+ & ATT($k=1$) & 5.701 & -0.015 & 0.154 & 0.155 & 1.000 \\
+ & ATT($k=2$) & 6.102 & -0.002 & 0.199 & 0.199 & 1.000 \\
+ & ATT($k=3$) & 6.046 & -0.044 & 0.295 & 0.298 & 1.000 \\
+\addlinespace[1.5pt]
+ & Pooled ATT & 5.300 & -0.014 & 0.141 & 0.142 & 1.000 \\
+\midrule
+Gardner (did2s) & ATT($k=0$) & 4.072 & -0.008 & 0.140 & 0.140 & 1.000 \\
+ & ATT($k=1$) & 5.701 & -0.020 & 0.177 & 0.178 & 1.000 \\
+ & ATT($k=2$) & 6.102 & 0.005 & 0.241 & 0.241 & 1.000 \\
+ & ATT($k=3$) & 6.046 & -0.032 & 0.363 & 0.365 & 0.970 \\
+\addlinespace[1.5pt]
+ & Pooled ATT & 5.300 & -0.013 & 0.173 & 0.173 & 1.000 \\
+\midrule
+DoubleML DR-DiD & ATT($k=0$) & 4.072 & -0.006 & 0.219 & 0.219 & 0.980 \\
+ & ATT($k=1$) & 5.701 & -0.008 & 0.231 & 0.231 & 1.000 \\
+ & ATT($k=2$) & 6.102 & -0.004 & 0.300 & 0.300 & 0.980 \\
+ & ATT($k=3$) & 6.046 & -0.049 & 0.413 & 0.416 & 0.980 \\
+\addlinespace[1.5pt]
+ & Pooled ATT & 5.300 & -0.012 & 0.195 & 0.196 & 1.000 \\
+\midrule
+grf-DiD (Wang) & ATT($k=0$) & 4.072 & -0.007 & 0.143 & 0.144 & 0.980 \\
+ & ATT($k=1$) & 5.701 & -0.012 & 0.163 & 0.164 & 1.000 \\
+ & ATT($k=2$) & 6.102 & 0.004 & 0.217 & 0.217 & 0.980 \\
+ & ATT($k=3$) & 6.046 & -0.059 & 0.319 & 0.324 & 0.980 \\
+\addlinespace[1.5pt]
+ & Pooled ATT & 5.300 & -0.012 & 0.153 & 0.153 & 0.980 \\
+\midrule
+Synthetic DiD & Pooled ATT & 5.300 & -1.280 & 0.205 & 1.296 & 0.000 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize \emph{Note.} Event-study ATT($k$) and pooled ATT for Callaway--Sant'Anna and DoubleML DR-DiD use dynamic and simple cell aggregation, Gardner (did2s) uses dynamic and static second-stage regressions, and grf-DiD (Wang) aggregates doubly-robust cell scores with unit-clustered standard errors. Synthetic DiD reports the pooled ATT only.
+\end{table}

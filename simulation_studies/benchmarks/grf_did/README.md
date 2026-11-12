@@ -1,91 +1,39 @@
-# grf-DiD (Wang 2022) — Colab benchmark
+# grf-DiD (Wang 2022) Colab Benchmark
 
-A **CATT-capable** competitor for the revision (R1.5 / R3.1.1), run on the *same
-seeded panels* as DiD-BCF and written to the DiD-BCF summary schema, so it is
-scored by the engine's own `did_bcf_revision.metrics.compute_metrics` and
-`surface_metrics` — side by side with DiD-BCF and the other benchmarks.
+A **CATT-capable** competitor evaluated on the *same seeded panels* as DiD-BCF and exported in the shared summary schema (`method="wang"`), scored by `did_bcf_revision.metrics.compute_metrics` and `surface_metrics` side by side with DiD-BCF and the other benchmarks.
 
-One self-contained notebook per scenario (mirrors `DoubleML_Colab/`). Upload a
-single notebook to Colab and **Run all**: it installs R + `grf`, clones the
-engine, regenerates the seeded panels, runs the method, and prints the decomposed
-+ CATT-surface metric tables.
+Each notebook is self-contained per scenario (mirroring [`../doubleml/`](../doubleml/)). Upload a single notebook to Colab and **Run all**: it installs R + `grf`, regenerates the seeded panels, runs the estimator, and exports the decomposed and CATT-surface metric tables (`grf_did_results_<slug>.zip`).
 
-> **Folder/file names still read `CFFE_Wang_*` for continuity with the earlier
-> plan; the notebooks now run grf-DiD only.** (Easy to rename on request.)
+> **Naming update**: Notebooks and result archives were renamed from the earlier internal prefix `CFFE_Wang_*` to `grf_did_<slug>` to align with manuscript naming. See [`../r_estimators/`](../r_estimators/) for the underlying R scripts (`wang_grf.R`, `wang_pretrend.R`).
 
-| Notebook | Scenario |
+## Notebook inventory
+
+| Notebooks | Manuscript scenario |
 |---|---|
-| `CFFE_Wang_B1_baseline.ipynb` … `_B1_strong_confounder.ipynb` | B1 canonical-DiD settings (5) |
-| `CFFE_Wang_B2_sweep_N{200,400,800,1600}.ipynb` | sample-size sweep (4) |
-| `CFFE_Wang_B2_sweep_serial_N{200,400,800,1600}.ipynb` | sweep with AR(1) errors (4) |
-| `CFFE_Wang_D_contamination.ipynb`, `_D_staggered.ipynb` | staggered adoption (2) |
+| `grf_did_canonical_{baseline,selection_observables,serial_correlation,strong_confounder}.ipynb`, `grf_did_sharp_null.ipynb` | Canonical designs & sharp null (5) |
+| `grf_did_sample_size_sweep_iid_n{50,100,200,400,800,1600}.ipynb` | Sample-size sweep: independent errors (6) |
+| `grf_did_sample_size_sweep_ar1_n{50,100,200,400,800,1600}.ipynb` | Sample-size sweep: AR(1) errors (6) |
+| `grf_did_staggered_{baseline,amplified}_dynamics.ipynb` | Staggered adoption designs (2) |
+| `grf_did_pretrend_*.ipynb` | Pre-trend diagnostic placebos across all 10 PT designs (`wang_pretrend.R`) |
+| [`batch_notebooks/`](batch_notebooks/) | Batched pre-trend & degree execution runners and `batch_health_report.json` |
 
-`wang_grf.R` is the canonical method script; each notebook also embeds it in a
-`%%writefile` cell, so the notebooks run on Colab **without** anything being
-committed first.
+Previously dropped exploratory notebooks (`ramp_nt05`–`ramp_nt40`) are preserved in [`../../../Old_Simulation_Studies/Dropped_Scenarios/grf_did/`](../../../Old_Simulation_Studies/Dropped_Scenarios/grf_did/).
 
 ## The method
 
-**grf-DiD (Wang 2022)** — `method="wang"`. First-difference the outcome against
-the last clean pre-period, then a standard `grf::causal_forest` per (cohort *g*,
-post period *t*) with never-treated controls. Per-obs `tau_hat(X)` with grf's
-variance estimate → a genuine CATT surface + `average_treatment_effect`
-GATT(g,t). Fast (seconds/rep) and dynamics-aware.
+**grf-DiD (Wang, 2022)** (`method="wang"`): First-differences outcomes against the last pre-treatment period, then fits a `grf::causal_forest` per cohort-period cell `(g, t)` with never-treated controls. Per-observation `tau_hat(X)` with infinitesimal jackknife variance estimates yield both a CATT surface and `average_treatment_effect` $\mathrm{GATT}(g,t)$.
 
-### The pre-trend variant (`wang_pretrend.R`, workstream PT)
+### Pre-trend placebo variant (`wang_pretrend.R`)
 
-`CFFE_Wang_PT_*.ipynb` runs the **same recipe with a pre-treatment period
-substituted for the post period**, which makes it a placebo: no estimator logic
-changes, only which two periods are differenced. It estimates `Delta(k)` of
-`did_bcf_revision/pretrend.py` — the conditional differential pre-trend — so it
-lands in the shared schema next to the Bayesian diagnostic and the other four
-benchmarks. See `Pretrend/README.md` for the full comparison and for which parts
-of it are constructed rather than native (the `slope` forest and the subgroup
-contrast are; the placebo itself is not).
+`grf_did_pretrend_*.ipynb` runs the same differencing recipe substituting pre-treatment periods for post-treatment periods to estimate $\Delta(k)$ in `did_bcf_revision.pretrend`.
 
-These notebooks are **self-contained**: the R script is embedded and the seeded
-panels are generated inline, so only the `PT_*` scenarios in `config.py` need to
-be in the clone.
+## Why CFFE is not included
 
-## Why CFFE is NOT used
+1. **The original CFFE R package does not build.** Upstream `MACKattenberg/cffe` omits the modified grf C++ `core/` implementation (`fe_trainer`, FE-aware `Data`, FE splits), ships broken stub symlinks in `grf/src/*`, and fails compilation in its own committed build log.
+2. **Python `causalfe` diverges from Kattenberg et al.** It omits `grf` local-centering / R-learner orthogonalization, uses exact-greedy splits instead of gradient-based splitting, and uses a heuristic variance inflation factor rather than infinitesimal jackknife variance, yielding a time-invariant pooled forest.
 
-R1.5 / R3.1.1 named *both* CFFE and a grf-based causal-forest DiD as acceptable
-CATT-capable benchmarks. We satisfy the requirement with the **grf-DiD (Wang
-2022)** alone, because **neither available CFFE implementation is usable**:
-
-1. **The original CFFE R package does not build.** A fresh clone of
-   `github.com/MACKattenberg/cffe` ships only `r-package/` (modified R + Rcpp
-   **bindings**) and `simulation-dp/`. The modified grf C++ **core** the FE method
-   needs — `fe_trainer`, the FE-aware `Data` (`set_individual_fe_index`, …), the
-   FE splitting rule, all called from `bindings/CausalForestFEBindings.cpp` —
-   lives in a `core/` directory that was **never committed**, and cannot be
-   reconstructed from upstream grf-labs/grf (which has no `fe_trainer`).
-   `grf/src/*` are broken symlinks committed as plain-text stubs (git mode
-   `100644`), and the repo's own committed build `log` already fails with
-   `Makevars:1: *** missing separator. Stop.` — the author's build never
-   succeeded.
-
-2. **The Python `causalfe` library is not a faithful re-implementation.** It
-   captures the CFFE *idea* (node-level two-way FE residualisation + honest
-   cluster-by-unit causal trees with τ-heterogeneity splits) but diverges from
-   grf and from Kattenberg's `causal_fe_forest` on what matters: it **omits grf's
-   local-centering / R-learner orthogonalisation** (so it carries a level bias),
-   uses **exact-greedy splits** rather than grf's gradient-based splitting, and
-   reports a **heuristic** variance (`B/(B-2)` inflation) instead of grf's
-   infinitesimal jackknife. A single pooled forest also yields a time-invariant
-   `tau(X)`. Reporting it as "CFFE" would not survive a referee.
-
-Accordingly we run the grf-DiD only, and the response letter documents the
-CFFE-repo build failure (it is the same "install issue" noted previously).
+Accordingly, the benchmark evaluates faithful `grf::causal_forest`-based grf-DiD (`wang`).
 
 ## Outputs
 
-Per scenario × linearity degree, in the scenario data folder:
-
-```
-summaries_wang_<scenario>_lin_<d>.csv
-```
-
-in the exact schema of `DiD_BCF/summaries_<scenario>_lin_<d>.csv`. The offline
-aggregator `benchmark_metrics.py` (KNOWN_METHODS includes `wang`) folds them into
-`Benchmark_Results/` alongside every other method.
+Per scenario $\times$ linearity degree, saved metrics use the shared summary schema (`summaries_wang_<scenario>_lin_<d>.csv`) and fold into [`../../results/benchmark_cell_metrics/`](../../results/benchmark_cell_metrics/) via [`../../benchmark_metrics.py`](../../benchmark_metrics.py).

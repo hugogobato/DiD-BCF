@@ -1,0 +1,9 @@
+options(doubleml.pretrend.source_only=TRUE,doubleml.pretrend.strict=TRUE)
+base<-'DiD-BCF/simulation_studies/benchmarks/doubleml/pretrend_subgroup_completion'
+source(file.path(base,'source/DoubleML_pretrend.R'))
+d<-read.csv('/tmp/doubleml_diagnostic/PT_violation_g40_d1_r93.csv');d$first_treat_period[!is.finite(d$first_treat_period)]<-0
+tr<-truth_of(d);d<-d[d$X_2>=tr$cut[2],];d<-d[d$time<=min(d$first_treat_period[d$first_treat_period>0]),]
+task<-read.csv(file.path(base,'diagnostic_task.csv'));set.seed(task$seed)
+a<-did::att_gt(yname='Y',tname='time',idname='unit_id',gname='first_treat_period',xformla=XF_ALL,data=d,est_method=doubleml_did_rf,control_group='nevertreated',base_period='universal',print_details=FALSE,pl=FALSE,cores=1)
+print(data.frame(k=a$t-a$group,att=a$att,se=a$se));print(crossprod(as.matrix(a$inffunc))/a$n^2);str(a$Wpval)
+saveRDS(a,file.path(base,'failed_fit_diagnostic.rds'))

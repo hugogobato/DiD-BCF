@@ -10,7 +10,7 @@ import sys
 
 
 REPO = Path(__file__).resolve().parents[1]
-PACKAGE = REPO / "Simulation_Studies_Revision/DiD_BCF/Nonmain_Rerun_20261014"
+PACKAGE = REPO / "simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application"
 
 
 def main() -> None:

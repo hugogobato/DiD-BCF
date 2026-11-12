@@ -1,0 +1,19 @@
+# DoubleML pre-trend subgroup completion, 2026-11-10
+
+The experiment adds the omitted X1 and X2 disjoint-sample subgroup contrasts to the ten existing PT designs, using 200 replications at degrees 1 and 3. Existing aggregate PRE estimates are retained. The manifest contains 16,000 independently seeded subgroup fits. Each fit uses 500-tree ranger nuisance learners, five folds, one forest thread, and the existing DoubleML ATTE score within did::att_gt. The X1 split omits the constant X1 regressor; X2 cut points are treated-unit tertiles applied to both arms.
+
+## Running and collecting
+
+The `source/local_runner.py local_tasks.csv` scheduler checkpoints fits atomically and removes campaign workers as available physical memory approaches the 6 GiB reserve. It now stops workers below 7.25 GiB, leaving additional allowance for browser memory fluctuations. `local_status.json` records current usage. `notebooks/` contains 30 self-contained Google Chrome Colab notebooks, each with two R workers and one ZIP download. Chromium is not used. `notebooks/health_report.json` records the initial 30/30 successful five-minute check.
+
+`monitor_fleet.py` records cloud progress and closes only completed campaign tabs after their ZIP has arrived in Downloads, freeing RAM for local workers. `collect_results.py` imports those archives without deleting originals, rejects conflicting checkpoints, checks task identity and versions, and validates every covariance matrix and truth target. It writes missing-task manifests for recovery. `collect_results.py --publish` requires all 16,000 fits and 200 replications in every slope and decision cell. It explicitly validates the single auxiliary X2 lead profile with 199 available replications, using the original common-valid-lead rule. See `RESULTS_REPORT.md` for the final collection and exception record.
+
+## Verified acceleration
+
+Later post-treatment outcomes are unused by the pre-trend estimands. Keeping observations through the first treatment period retains the cohort required by did while omitting the subsequent unused cells. Six explicit comparisons across conditional-PT and cancelling-trend designs at degrees 1 and 3 yield exactly identical pre-treatment point estimates and covariance matrices; see `preperiod_optimization_validation.csv`. Runtime was approximately halved. Bootstrap lead SEs can differ because the shorter fit consumes a different random-number stream before the multiplier bootstrap; the bootstrap method is unchanged. The contrast slope test uses the analytical full covariance and is identical under the two profiles. The old aggregate PRE results are preserved.
+
+Earlier completed full-panel fits are retained. Their checkpoint lacks `fit_profile`; optimized fits record `fit_profile=pre_plus_first_treatment`. `fit_tasks_full_panel_original.R` reproduces the original profile, and `source/fit_tasks.R` reproduces the optimized profile. Every task has its own fixed RNG seed in `tasks.csv`, so retries and task order do not change a fit. Package versions and R versions are recorded in each checkpoint. Source hash records preserve the original and optimized sources. `contrast_check.json` documents independent R/Python agreement for the contrast calculation, including intervals and probabilities.
+
+## Publication
+
+Raw checkpoints and runtime worker artifacts are archived locally under `.local_experiment_archive/intermediate/20261110_runtime/doubleml_pretrend_20261110/`, while [`RESULTS_REPORT.md`](RESULTS_REPORT.md), `publication_checks.json`, and combined subgroup metrics remain committed here. Final table generation uses `python simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py --pretrend-only`. The main manuscript Table 1 and supplementary Tables S13–S14 reflect this completed 16,000-fit extension.

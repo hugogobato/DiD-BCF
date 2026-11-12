@@ -45,7 +45,7 @@ FORBIDDEN_EMPIRICAL_FIELDS = {
 }
 PRETREND_DECISION_IDS = ("slope", "any", "any_bonf")
 PRETREND_CUTOFF = 0.025
-OUTPUT_DIR_NAME = "empirical_repaired_20261014"
+OUTPUT_DIR_NAME = "results"
 BACKUP_DIR_NAME = "application_update_20261014/before"
 
 
@@ -55,15 +55,15 @@ class IntegrationError(RuntimeError):
 
 def repo_root() -> Path:
     for parent in Path(__file__).resolve().parents:
-        if (parent / "JBES_Submission" / "main.tex").is_file():
+        if (parent / "empirical_application" / "mpdta.csv").is_file():
             return parent
-    raise IntegrationError("Cannot locate repository containing JBES_Submission/main.tex")
+    raise IntegrationError("Cannot locate DiD-BCF repository root")
 
 
 REPO = repo_root()
 DEFAULT_INPUT = PACKAGE / "Results" / "application_collected"
-CENTRAL_OUTPUT = PACKAGE.parents[1] / "Results" / OUTPUT_DIR_NAME
-PAPER = REPO / "JBES_Submission"
+CENTRAL_OUTPUT = REPO / "empirical_application" / OUTPUT_DIR_NAME
+PAPER = REPO.parent / "JBES_Submission"
 MAIN_TEX = PAPER / "main.tex"
 SUPP_TEX = PAPER / "supplementary_material.tex"
 PAPER_FIGURE = PAPER / "images" / "fig_mpdta_gate_kde.pdf"

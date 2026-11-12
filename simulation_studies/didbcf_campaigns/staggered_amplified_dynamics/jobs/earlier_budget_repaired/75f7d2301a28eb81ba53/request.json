@@ -1,0 +1,59 @@
+{
+  "budget": {
+    "keep_every": 5,
+    "label": "repaired engine at the earlier proper-prior budget",
+    "num_burnin": 0,
+    "num_chains": 3,
+    "num_gfr": 50,
+    "num_mcmc": 500
+  },
+  "budget_key": "earlier_budget_repaired",
+  "job": {
+    "N": 200,
+    "dgp": "staggered",
+    "dgp_params": {
+      "alpha_sd": 1.0,
+      "alpha_trend": 0.0,
+      "ar1_rho": 0.0,
+      "base_effect": 2.0,
+      "cohort_multipliers": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "cohort_offsets": [
+        0,
+        1,
+        2
+      ],
+      "cohort_shares": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "conf_strength": 1.0,
+      "dynamic_ramp": 0.8,
+      "effect_type": "heterogeneous",
+      "epsilon_scale": 1.0,
+      "group_trend": 0.0,
+      "het_trend": 0.0,
+      "linearity_degree": 1,
+      "n_units": 200,
+      "num_post_periods": 4,
+      "num_pre_periods": 4,
+      "selection": "unobservable",
+      "trend_heterogeneity": 0.3
+    },
+    "id": "75f7d2301a28eb81ba53",
+    "kind": "effect",
+    "linearity_degree": 1,
+    "phase": "main",
+    "rep": 0,
+    "setting": "D_contamination",
+    "shard": 0,
+    "sigma2_rate": 1.0,
+    "sigma2_shape": 2.0,
+    "spec": "structured"
+  },
+  "out_dir": "/home/hugo/Stuff/Research/DiD-BCF/DiD-BCF/Simulation_Studies_Revision/DiD_BCF/D_contamination_Rerun_20261108/jobs/earlier_budget_repaired/75f7d2301a28eb81ba53"
+}

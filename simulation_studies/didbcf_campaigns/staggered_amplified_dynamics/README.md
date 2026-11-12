@@ -1,0 +1,7 @@
+# Amplified Staggered Adoption Sensitivity Campaign (`staggered_amplified_dynamics`)
+
+This directory preserves the completed **300 repaired DiD-BCF fits** (3 linearity degrees $d \in \{1,2,3\} \times 100$ replications) for the amplified staggered adoption stress test (`staggered_amplified_dynamics`, internal `setting` key `D_contamination`).
+
+- **Completion status**: `PASS` (`300 / 300` fits completed and collected under [`Results/collected_20261108/`](Results/collected_20261108/), matching manifest SHA-256 `dcbebbc95eb0e6b64b7b8f8b2f19dd9fd69941786602667f5d2206a1131d31f5`).
+- **Distinction from primary manuscript results**: The primary staggered adoption design reported in **Main Figure 3** and **Supplementary Tables S6–S10 / Figures S4–S6** is [`canonical_sweep_and_staggered_baseline`](../canonical_sweep_and_staggered_baseline/README.md) (`staggered_baseline_dynamics` / `D_staggered`). This companion package tests the repaired DiD-BCF engine (`0.2.0-proper-ig`, `0.2.0-repaired-20261008`) under stronger treatment-effect dynamics and TWFE contamination, with corresponding TWFE and Goodman–Bacon diagnostics stored in [`../../results/twfe_and_goodman_bacon/`](../../results/twfe_and_goodman_bacon/).
+- **Sealed campaign files**: [`manifest.json`](manifest.json), [`jobs/`](jobs/), and [`fits/`](fits/) retain their exact SHA-256-indexed structure and internal `setting="D_contamination"` identifiers.

@@ -1,35 +1,31 @@
 #!/usr/bin/env python3
 """Retarget the B2 sample-size-sweep Colab notebooks to a different N.
 
-``DoubleML_Colab/`` and ``CFFE_Wang_Colab/`` hold **one notebook per (sweep
-scenario, N)** -- DoubleML's random-forest nuisances and grf's forests are slow
-enough at the top of the sweep that a single notebook covering every N times out
-on Colab.  Those notebooks are identical apart from the sample size, so a new N
-should never be produced by hand-editing a copy (that is how the N-tag in the
-output filenames drifted between the two families in the first place).
+``benchmarks/doubleml/colab_notebooks/`` and ``benchmarks/grf_did/`` hold **one
+notebook per (sweep scenario, N)** -- DoubleML's random-forest nuisances and
+grf's forests are slow enough at the top of the sweep that a single notebook
+covering every N times out on Colab. Those notebooks are identical apart from
+the sample size, so a new N should never be produced by hand-editing a copy.
 
 This is the N-axis counterpart of ``scaffold_colab_benchmarks.py``, which
-retargets the *scenario* axis.  It reads a checked-in reference notebook, swaps
-every N-dependent string, and writes ``<prefix><scenario>_N<N>.ipynb``.
+retargets the *scenario* axis. It reads a checked-in reference notebook, swaps
+every N-dependent string, and writes ``<prefix><slug>_n<N>.ipynb``.
 
 Two things are normalised while retargeting, so generated notebooks agree with
-the result files already on disk:
+the result files on disk:
 
 * the sample-size hint comment is rewritten from the reference's stale
   ``(200/400/800/1600)`` to the live ``config.N_SWEEP``;
-* the grf zip is named ``Wang_<scenario>_results_N<N>.zip``.  The reference
-  notebook writes an *untagged* ``Wang_<scenario>_results.zip``, which collides
-  across N -- the archives in ``CFFE_Wang_Colab/`` carry the N tag because they
-  were renamed after the fact.
+* the grf zip is named ``grf_did_results_<slug>_n<N>.zip``.
 
-``CFFE_Wang_*`` notebooks embed ``wang_grf.R`` via ``%%writefile`` so they stay
+``grf_did_*`` notebooks embed ``wang_grf.R`` via ``%%writefile`` so they stay
 self-contained on Colab; the embedded copy is refreshed from
-``CFFE_Wang_Colab/wang_grf.R`` here, which keeps the two from diverging.
+``benchmarks/grf_did/wang_grf.R`` here, which keeps the two from diverging.
 
 Examples
 --------
     python scripts/scaffold_sweep_N_notebooks.py --N 50 100
-    python scripts/scaffold_sweep_N_notebooks.py --N 50 --families DoubleML_Colab
+    python scripts/scaffold_sweep_N_notebooks.py --N 50 --families benchmarks/doubleml/colab_notebooks
 """
 
 from __future__ import annotations
@@ -51,8 +47,8 @@ from did_bcf_revision import config as cfg
 # is the reference for both because it is the only N whose notebooks exist in
 # both families for both sweep scenarios.
 FAMILIES = {
-    "DoubleML_Colab": {"prefix": "DoubleML_", "ref_N": 400},
-    "CFFE_Wang_Colab": {"prefix": "CFFE_Wang_", "ref_N": 400},
+    "benchmarks/doubleml/colab_notebooks": {"prefix": "doubleml_", "ref_N": 400},
+    "benchmarks/grf_did": {"prefix": "grf_did_", "ref_N": 400},
 }
 SCENARIOS = ("B2_sweep", "B2_sweep_serial")
 
@@ -82,13 +78,17 @@ def _count(n: int) -> str:
 
 
 def _fix_wang(nb: dict, wang_src: str) -> None:
-    """Refresh the embedded wang_grf.R and give the grf zip an N tag."""
+    """Refresh the embedded wang_grf.R and ensure the grf zip carries an N tag."""
     for cell in nb["cells"]:
         src = "".join(cell["source"])
         if src.startswith("%%writefile wang_grf.R"):
             cell["source"] = "%%writefile wang_grf.R\n" + wang_src
             continue
-        if 'zipname = f"Wang_{SCENARIO}_results.zip"' in src:
+        if 'zipname = f"grf_did_results_{SLUG}.zip"' in src:
+            cell["source"] = src.replace(
+                'zipname = f"grf_did_results_{SLUG}.zip"',
+                'zipname = f"grf_did_results_{SLUG}_n{N}.zip"')
+        elif 'zipname = f"Wang_{SCENARIO}_results.zip"' in src:
             cell["source"] = src.replace(
                 'zipname = f"Wang_{SCENARIO}_results.zip"',
                 'zipname = f"Wang_{SCENARIO}_results_N{N}.zip"')
@@ -108,15 +108,16 @@ def main() -> None:
     args = ap.parse_args()
 
     hint = "(" + "/".join(str(n) for n in cfg.N_SWEEP) + ")"
-    wang_src = open(os.path.join(ROOT, "CFFE_Wang_Colab", "wang_grf.R")).read()
+    wang_src = open(os.path.join(ROOT, "benchmarks", "grf_did", "wang_grf.R")).read()
 
     written = skipped = 0
     for family in args.families:
         spec = FAMILIES[family]
         folder = os.path.join(ROOT, family)
         for scen in args.scenarios:
+            slug = cfg.slug_of(scen)
             ref_path = os.path.join(
-                folder, f"{spec['prefix']}{scen}_N{spec['ref_N']}.ipynb")
+                folder, f"{spec['prefix']}{slug}_n{spec['ref_N']}.ipynb")
             if not os.path.exists(ref_path):
                 sys.exit(f"Missing reference notebook {ref_path}")
             with open(ref_path) as fh:
@@ -124,7 +125,7 @@ def main() -> None:
             for N in args.N:
                 if N == spec["ref_N"]:
                     continue
-                out_path = os.path.join(folder, f"{spec['prefix']}{scen}_N{N}.ipynb")
+                out_path = os.path.join(folder, f"{spec['prefix']}{slug}_n{N}.ipynb")
                 if os.path.exists(out_path) and not args.force:
                     skipped += 1
                     continue
@@ -132,7 +133,7 @@ def main() -> None:
                 for cell in nb["cells"]:
                     cell["source"] = _retarget("".join(cell["source"]),
                                                spec["ref_N"], N, hint)
-                if family == "CFFE_Wang_Colab":
+                if family == "benchmarks/grf_did":
                     _fix_wang(nb, wang_src)
                 with open(out_path, "w") as fh:
                     json.dump(nb, fh, indent=1)

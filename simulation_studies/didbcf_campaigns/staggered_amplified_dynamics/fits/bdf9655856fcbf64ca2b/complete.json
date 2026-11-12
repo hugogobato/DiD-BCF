@@ -1,0 +1,38 @@
+{
+  "manifest_hash": "dcbebbc95eb0e6b64b7b8f8b2f19dd9fd69941786602667f5d2206a1131d31f5",
+  "job_id": "bdf9655856fcbf64ca2b",
+  "job_hash": "6a14160d012504bbff6e9b87f86726fa5752c08ecdbc3a7be78cf8fe2efc06a0",
+  "budget_key": "earlier_budget_repaired",
+  "chain_seeds": [
+    13000,
+    13001,
+    13002
+  ],
+  "engine_specification": {
+    "variant": "repaired",
+    "build_manifest_sha256": "12f509b5baff3657a246aea9f565ec042a624ed92a29fca2aa8ef4076a4e23be",
+    "patch_sha256": "b18a0a97e3302496b439bf8825ec0b5eeaa5bdba1a67287b5b92d6b84566c118",
+    "source_hashes": {
+      "include/stochtree/tree_sampler.h": "5e3375bf1bb0e23cd355d4c8d9b1b19e38dfcca0ca163f81996d96cfc4295319",
+      "src/cutpoint_candidates.cpp": "a60917dd01e468ea591ddd78878be72fc6701227b193cfeb8c5c1636dd8079e7"
+    },
+    "archives": {
+      "boost_math": "9c712659fb947ec87bd41a0d25a620598b7964965c6858b097f55c1bfc5897b0",
+      "eigen": "348e54987bbfac329d26acc626325febdc85982fd7a7087b968054cea79714ab",
+      "fast_double_parser": "6ee728d641a12dbe2f4fe7c3ae2044fddc671a144ca9fa56e9171514251475a9",
+      "fmt": "9c62261229fe117c5b7fc5a104dbe0cd920b84a69436deb58bb3f91e5fc762af",
+      "pybind11": "92d91803e06e8c3b06371700ad9afa06b0835020a9910f2123740961551c1acd",
+      "stochtree": "9ad59b427d8552c12c05daf2aa4212fe089a337f0282c448e57f9223e77e6a8b"
+    },
+    "target_prior": "raw depth/split/feature/uniform-node-range prior globally restricted and normalized on minleaf/maxdepth-feasible numeric trees"
+  },
+  "origin": "new_repaired_fit",
+  "elapsed_seconds": 137.94930197600024,
+  "outputs": {
+    "per_replication.csv": "67c74cdbd65bd4f5a408d82c74ca648ff53d2292875896cf5e7eb15c77fc46c8",
+    "diagnostics.csv": "4a3cc6432ce309a0ad03ee165ff060fb62fdabfd15614ed91640b5ce40f0ae03"
+  },
+  "per_replication_rows": 15,
+  "diagnostic_rows": 28,
+  "application_output_rows": {}
+}

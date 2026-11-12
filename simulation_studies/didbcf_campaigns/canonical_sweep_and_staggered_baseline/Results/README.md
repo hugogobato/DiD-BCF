@@ -2,7 +2,7 @@
 
 Place the downloaded `didbcf_paper_*.zip` files here. They contain evaluation summaries and compact provenance, not posterior draw arrays. This folder is intentionally tracked and is not covered by the local intermediate archive ignore rule.
 
-From `Paper_Rerun_20261011/`, collect with:
+From `simulation_studies/didbcf_campaigns/canonical_sweep_and_staggered_baseline/`, collect with:
 
 ```text
 python helpers/collect.py Results/didbcf_paper_*.zip --out Results/collected --require-main

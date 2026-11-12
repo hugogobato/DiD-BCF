@@ -1,44 +1,41 @@
-# Final paper results and publication assets
+# Simulation Results and Publication Assets
 
-The complete simulation overlay is [`aggregated_repaired_20261026/`](aggregated_repaired_20261026/). The complete application is [`empirical_repaired_20261014/`](empirical_repaired_20261014/). All 14,327 planned final jobs are complete. For exact file descriptions, method labels, filtering examples and uncertainty conventions, use the [visualization handoff](../../RESULTS_VISUALIZATION_HANDOFF.md).
+This directory stores all final summarized simulation CSVs, cell-level benchmark tables, TWFE and Goodman–Bacon decomposition outputs, vector PDF figures, and LaTeX table fragments used in the manuscript.
 
-| Directory | Role |
+For exact column dictionaries, method labels, target filters, and Python loading examples, see [`../../RESULTS_GUIDE.md`](../../RESULTS_GUIDE.md).
+
+## Directory contents
+
+| Folder | Contents |
 |---|---|
-| `aggregated_repaired_20261026/` | Current combined main/non-main simulation metrics and retained benchmark comparisons. Start here for new analysis. |
-| `empirical_repaired_20261014/` | Current application group, county-year, contrast, diagnostic and prior/bundle summaries. |
-| `tables/`, `figures/` | Current publication LaTeX fragments and vector figures mirrored from the manuscript integration. |
-| `analysis/` | Builders for current overlays, table/figure adapters and shared plotting helpers. |
-| `aggregated_repaired_20261014/` | Validated main-only intermediate dependency of the final combined builder. Its main values are preserved in the current overlay. |
-| `aggregated/`, `empirical/` | Historical-generation inputs, retained for benchmarks and explicit historical comparisons. These are not the current proposed-method results. |
+| [`aggregated/`](aggregated/) | Consolidated scalar, surface, per-replication, pre-trend, prior-sensitivity, and $\sqrt{n}$-scaling overlays plus [`provenance.json`](aggregated/provenance.json) and [`RESULTS_REPORT.md`](aggregated/RESULTS_REPORT.md) |
+| [`benchmark_cell_metrics/`](benchmark_cell_metrics/) | Per-scenario $\times$ degree metric and surface summaries (`{metrics,surface}_<slug>_d<d>.csv`) |
+| [`twfe_and_goodman_bacon/`](twfe_and_goodman_bacon/) | TWFE summary/event-study CSVs and Goodman–Bacon decompositions for staggered adoption (`staggered_baseline_dynamics` and `staggered_amplified_dynamics`) |
+| [`figures/`](figures/) | All 16 publication simulation vector PDFs (`fig_*.pdf`, matching Main Figs. 1–4 and Supp. Figs. S1–S12) |
+| [`tables/`](tables/) | All 17 simulation LaTeX table fragments (`tab_*.tex`, matching Main Table 1 and Supp. Tables S1–S15, S19) |
 
-The older main-only overlay remains because `update_repaired_nonmain.py` consumes it and verifies unchanged main results. It is a required build input, not a competing final result release. Similarly, historical benchmark and reference-fold inputs remain because the paper still compares those estimators.
+> **Provenance note**: `aggregated/` intentionally retains five Goodman–Bacon/TWFE files using their original filenames (`*_D_contamination.csv`) because their SHA-256 checksums are sealed in [`aggregated/provenance.json`](aggregated/provenance.json). The canonical manuscript-named copies (`*_staggered_amplified_dynamics.csv`) live in `twfe_and_goodman_bacon/`. Similarly, [`aggregated/RESULTS_REPORT.md`](aggregated/RESULTS_REPORT.md) documents the completed 9,227-fit non-main overlay; intermediate overlays (`repaired_main_20261014/` and `historical_aggregated/`) are archived in [`../../Old_Simulation_Studies/Intermediate_Aggregates/`](../../Old_Simulation_Studies/Intermediate_Aggregates/).
 
-## Read results without sampling
+## Regenerate figures and LaTeX tables without rerunning MCMC
 
-Load the current CSVs directly with pandas. `main_scalar_metrics.csv` and `main_surface_metrics.csv` isolate final main DiD-BCF. `metrics_all.csv` and `surface_all.csv` add benchmark/historical rows. `pretrend_summary.csv`, `pretrend_profiles.csv`, `prior_sensitivity.csv` and `prior_sensitivity_paired.csv` support the non-main figures. The visualization handoff explains the additional reference-fold selection used by existing manuscript adapters.
-
-Main and non-main replication summaries are included. No posterior effect arrays, native compilation or ZIP extraction are needed for the reported paper metrics. The complete non-main scalar diagnostic table is committed losslessly as `DiD_BCF/Nonmain_Rerun_20261014/Results/collected_20261026/diagnostics.csv.gz`; pandas reads that gzip directly. Its storage record preserves the uncompressed checksum.
-
-## Regenerate existing simulation tables and figures
-
-From `Simulation_Studies_Revision/`, run in this order:
+Run from the repository root (`DiD-BCF/`):
 
 ```sh
-python Results/analysis/update_repaired_main.py
-python Results/analysis/make_jbes_sim_tables.py
-python Results/analysis/make_jbes_figures.py
-python Results/analysis/update_repaired_nonmain.py
-python Results/analysis/publish_nonmain_assets.py
+python simulation_studies/analysis/make_main_figures.py
+python simulation_studies/analysis/make_supplement_figures.py
+python simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py
+python simulation_studies/analysis/make_simulation_tables.py
 ```
 
-The first builder validates the sealed 5,100-fit main collection and preserves benchmark inputs. The final combined builder validates all 9,227 non-main jobs, merges the repaired diagnostic and pretrend-impact results, retains each prior rate separately, and records hashes. The final asset publisher writes pretrend/sensitivity tables and figures. The main adapters preserve those non-main and application table fragments on subsequent runs. The historical `aggregate_all.py` rebuilds historical-generation inputs and is not part of this current workflow.
+By default, all four scripts read from `simulation_studies/results/aggregated/` (and `twfe_and_goodman_bacon/`), validate `provenance.json`, and write outputs directly into `figures/` and `tables/`. Pass `--out-dir` (or `--out-tables` / `--out-figures` for `make_pretrend_and_sensitivity_assets.py`) to preview elsewhere without overwriting tracked assets. Pass `--include-historical` on `make_supplement_figures.py` / `make_simulation_tables.py` only when reproducing legacy reference-fold or dropped-ramp comparisons from `Old_Simulation_Studies/`. Maintainers working beside `../JBES_Submission/` can pass `--mirror-jbes` to mirror assets into the manuscript directory.
 
-Publication scripts locate `JBES_Submission/` beside the Git checkout in the author's workspace and mirror generated assets into this Results directory. They may create that sibling asset directory in a standalone checkout. These commands do not run MCMC or regenerate application fits.
+## Overlay builders (`../analysis/overlay_builders/`)
 
-The [application reporting and integration scripts](../DiD_BCF/Nonmain_Rerun_20261014/analysis/) retain their original input validation and dry-run integration support. The current application outputs already contain all 27 validated jobs; primary bundle 0 and computational repetitions remain separate. To create new application visualizations, load the current application CSVs rather than reapplying old manuscript text replacements.
+To rebuild the consolidated CSV overlays (`aggregated/`) from the sealed campaign archives and benchmark cell summaries:
 
-## Evidence and historical scope
+```sh
+python simulation_studies/analysis/overlay_builders/build_main_overlay.py
+python simulation_studies/analysis/overlay_builders/build_combined_overlay.py
+```
 
-The final campaign packages contain returned compact ZIPs, source pins, manifests, assignments, reuse records, collection status and independent numerical audit reports. [Main report](../DiD_BCF/Paper_Rerun_20261011/analysis_returned_20261014/) and [non-main report](../DiD_BCF/Nonmain_Rerun_20261014/analysis_returned_20261026/) document validation. The [application report](../DiD_BCF/Nonmain_Rerun_20261014/analysis/application_report.md) documents its separate local branch.
-
-Development history is preserved visibly under [Old_Simulation_Studies](../../Old_Simulation_Studies/README.md). Historical method outputs are not relabeled as the repaired posterior. Finite-chain diagnostics and interval-coverage limitations remain part of the paper's evidence.
+The DoubleML pre-trend subgroup completion report and verification tools reside in [`../benchmarks/doubleml/pretrend_subgroup_completion/`](../benchmarks/doubleml/pretrend_subgroup_completion/README.md), with raw runtime logs/checkpoints retained locally in `.local_experiment_archive/intermediate/20261110_runtime/` so the public repository stays compact.

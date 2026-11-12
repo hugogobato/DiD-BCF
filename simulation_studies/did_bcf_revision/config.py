@@ -229,9 +229,39 @@ def all_experiments(reps: int = DEFAULT_REPS) -> list:
     return exps
 
 
+SCENARIO_SLUGS = {
+    "B1_baseline": "canonical_baseline",
+    "B1_strong_confounder": "canonical_strong_confounder",
+    "B1_serial_corr": "canonical_serial_correlation",
+    "B1_selection_obs": "canonical_selection_observables",
+    "B1_null": "sharp_null",
+    "B2_sweep": "sample_size_sweep_iid",
+    "B2_sweep_serial": "sample_size_sweep_ar1",
+    "D_staggered": "staggered_baseline_dynamics",
+    "D_contamination": "staggered_amplified_dynamics",
+    "PT_hold": "pretrend_parallel_hold",
+    "PT_conditional": "pretrend_conditional_pt_only",
+    "PT_violation_g05": "pretrend_group_slope_005",
+    "PT_violation_g10": "pretrend_group_slope_010",
+    "PT_violation_g20": "pretrend_group_slope_020",
+    "PT_violation_g40": "pretrend_group_slope_040",
+    "PT_violation_a20": "pretrend_unit_effect_slope_020",
+    "PT_violation_het10": "pretrend_cancelling_het_010",
+    "PT_violation_het20": "pretrend_cancelling_het_020",
+    "PT_violation_het40": "pretrend_cancelling_het_040",
+}
+SLUG_TO_SCENARIO = {v: k for k, v in SCENARIO_SLUGS.items()}
+
+
+def slug_of(name: str) -> str:
+    """Return the manuscript-aligned filename slug for a scenario ID."""
+    return SCENARIO_SLUGS.get(name, name)
+
+
 def get_experiment(name: str, reps: int = DEFAULT_REPS) -> Experiment:
+    canonical_name = SLUG_TO_SCENARIO.get(name, name)
     for e in all_experiments(reps=reps):
-        if e.name == name:
+        if e.name == canonical_name:
             return e
     raise KeyError(f"No experiment named {name!r}. Available: "
                    f"{[e.name for e in all_experiments()]}")
