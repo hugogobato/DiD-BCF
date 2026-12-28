@@ -29,14 +29,24 @@ FIG = os.path.join(RES, "figures")
 JBES = os.path.join(ROOT, "..", "..", "JBES_Submission")
 SIMFIG = os.path.join(JBES, "sim_figures")
 IMAGES = os.path.join(JBES, "images")
+REVISED = os.path.join(ROOT, "..", "..", "Revised_Submission")
+REV_SIMFIG = os.path.join(REVISED, "sim_figures")
+REV_IMAGES = os.path.join(REVISED, "images")
 
 import make_analysis as ma  # noqa: E402
 import make_smalln_analysis as ms  # noqa: E402
-from style import COLOR, MARKER, PLAINLABEL  # noqa: E402
+from style import (  # noqa: E402
+    COLOR,
+    MARKER,
+    PLAINLABEL,
+    load_metrics_with_bayesian,
+    load_surface_with_bayesian,
+    load_sqrtn_with_bayesian,
+)
 
-PUB_MET = pd.read_csv(os.path.join(AGG, "metrics_all.csv"))
-PUB_SURF = pd.read_csv(os.path.join(AGG, "surface_all.csv"))
-PUB_SQN = pd.read_csv(os.path.join(AGG, "sqrtn_all.csv"))
+PUB_MET = load_metrics_with_bayesian(AGG, ROOT)
+PUB_SURF = load_surface_with_bayesian(AGG, ROOT)
+PUB_SQN = load_sqrtn_with_bayesian(AGG, ROOT)
 
 ETE_RES = os.path.join(
     ROOT, "..", "Old_Simulation_Studies",
@@ -145,7 +155,8 @@ def _combined_surf():
 def _register_styles():
     for labels in (ma.LABEL, ma.PLAINLABEL, ma.TEXLABEL):
         labels["plain"] = "DiD-BCF"
-    ma.METHOD_ORDER = ["plain", "twfe", "did_dr", "did2s", "doubleml", "synthdid", "wang"]
+    ma.METHOD_ORDER = ["plain", "twfe", "did_dr", "did2s", "doubleml",
+                       "synthdid", "wang", "bdid", "longbet"]
 
 
 PT_ORDER = ["PT_hold", "PT_conditional", "PT_violation_g05", "PT_violation_g10",
@@ -261,7 +272,7 @@ REGENERATED = ["fig_sweep.pdf", "fig_sqrtn.pdf", "fig_calibration.pdf",
                "fig_es_methods.pdf", "fig_es_bias.pdf", "fig_smalln.pdf"]
 
 
-def main(include_historical=False, out_dir=None, mirror_jbes=False):
+def main(include_historical=False, out_dir=None, mirror_jbes=False, mirror_revised=False):
     out_dir = out_dir or FIG
     os.makedirs(out_dir, exist_ok=True)
     ma.FIG = out_dir
@@ -295,6 +306,17 @@ def main(include_historical=False, out_dir=None, mirror_jbes=False):
         shutil.copy(os.path.join(out_dir, "fig_smalln.pdf"),
                     os.path.join(IMAGES, "fig_smalln.pdf"))
         print("  -> mirrored images/fig_smalln.pdf")
+    if mirror_revised:
+        os.makedirs(REV_SIMFIG, exist_ok=True)
+        os.makedirs(REV_IMAGES, exist_ok=True)
+        for name in names:
+            shutil.copy(os.path.join(out_dir, name), os.path.join(REV_SIMFIG, name))
+            print("  -> mirrored Revised_Submission/sim_figures/" + name)
+        for img_name in ("fig_smalln.pdf", "fig_es_bias.pdf", "fig_sqrtn.pdf"):
+            if os.path.exists(os.path.join(out_dir, img_name)):
+                shutil.copy(os.path.join(out_dir, img_name),
+                            os.path.join(REV_IMAGES, img_name))
+                print("  -> mirrored Revised_Submission/images/" + img_name)
 
 
 if __name__ == "__main__":
@@ -305,5 +327,8 @@ if __name__ == "__main__":
     parser.add_argument("--include-historical", action="store_true")
     parser.add_argument("--mirror-jbes", action="store_true",
                         help="Also copy generated PDFs to ../JBES_Submission/")
+    parser.add_argument("--mirror-revised", action="store_true",
+                        help="Also copy generated PDFs to ../Revised_Submission/")
     args = parser.parse_args()
-    main(args.include_historical, out_dir=args.out_dir, mirror_jbes=args.mirror_jbes)
+    main(args.include_historical, out_dir=args.out_dir,
+         mirror_jbes=args.mirror_jbes, mirror_revised=args.mirror_revised)

@@ -65,6 +65,8 @@ def build_strata_from_df(df_units: pd.DataFrame,
     n = len(df_units)
     if strata_mode == "none":
         return np.zeros(n, dtype=int)
+    if strata_mode in ("x1", "x1_binary"):
+        return (df_units["X1"].to_numpy(dtype=float) > 0.5).astype(int)
     if strata_mode == "x1_x2_median":
         x1 = (df_units["X1"].to_numpy(dtype=float) > 0.5).astype(int)
         x2 = df_units["X2"].to_numpy(dtype=float)
@@ -231,9 +233,13 @@ def fit_bdid(
     V_gamma_inv = {s: (1.0 / prior_var_beta) * np.eye(R_s[s].shape[1]) for s in range(1, S_num + 1)}
     V_phi_inv = (1.0 / prior_var_phi) * np.eye(K_aug)
 
-    # Output storage: cohort-time-stratum ATT draws
+    # Output storage: cohort-time-stratum ATT draws and full cumulative diff draws
     total_iters = n_burnin + n_draws * thin
     att_store = {
+        (s, g): np.empty((n_draws, T), dtype=float)
+        for s in range(1, S_num + 1) for g in range(G)
+    }
+    delta_store = {
         (s, g): np.empty((n_draws, T), dtype=float)
         for s in range(1, S_num + 1) for g in range(G)
     }
@@ -341,19 +347,23 @@ def fit_bdid(
             D[s] = b_D / rng.gamma(shape=a_D, scale=1.0)
 
         # Store thinned post-burnin draws of ATT vector tau^{(sg)}_{ATT} = L_s^{post} R_s gamma_{sg}
+        # and full cumulative difference vector Delta^{(sg)} = L_T R_s gamma_{sg}
         if it >= n_burnin and ((it - n_burnin) % thin == 0):
             for s in range(1, S_num + 1):
                 for g in range(G):
                     att_store[(s, g)][save_idx] = L_post_Rs[s] @ gamma[(s, g)]
+                    delta_store[(s, g)][save_idx] = L_Rs[s] @ gamma[(s, g)]
             save_idx += 1
 
     # Map draws back to (N*T, n_draws) array matching df_sorted
     tau_draws = np.zeros((N * T, n_draws), dtype=float)
+    delta_draws = np.zeros((N * T, n_draws), dtype=float)
     for i in range(N):
         s = cohort_idx[i]
         if s >= 1:
             g = strata[i]
             tau_draws[i * T:(i + 1) * T, :] = att_store[(s, g)].T  # (T, n_draws)
+            delta_draws[i * T:(i + 1) * T, :] = delta_store[(s, g)].T  # (T, n_draws)
 
     cell_draws = {}
     for s_idx, cval in enumerate(treated_cohort_vals, start=1):
@@ -366,6 +376,7 @@ def fit_bdid(
     df_out["_stratum"] = np.repeat(strata, T)
     return {
         "tau_draws": tau_draws,
+        "delta_draws": delta_draws,
         "cell_draws": cell_draws,
         "df": df_out,
         "strata_unit": strata,

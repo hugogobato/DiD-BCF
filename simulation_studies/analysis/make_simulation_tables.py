@@ -19,23 +19,31 @@ import numpy as np
 import pandas as pd
 
 SIM_DIR = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
 REPO_ROOT = SIM_DIR.parent
 RES = SIM_DIR / "results"
 sys.path.insert(0, str(SIM_DIR))
+sys.path.insert(0, str(HERE))
 from did_bcf_revision.config import slug_of  # noqa: E402
+from style import load_metrics_with_bayesian, load_surface_with_bayesian  # noqa: E402
 
 ETE = (
     REPO_ROOT / "Old_Simulation_Studies"
     / "Posterior_Correction_and_Reference_Fold" / "theory_calibration"
 )
 JBES = REPO_ROOT.parent / "JBES_Submission"
+REVISED = REPO_ROOT.parent / "Revised_Submission"
 TAB = RES / "tables"
 
 AGG = RES / "aggregated"
 BACON_DIR = RES / "twfe_and_goodman_bacon"
-PUB_MET = pd.read_csv(AGG / "metrics_all.csv")
-PUB_SURF = pd.read_csv(AGG / "surface_all.csv")
+PUB_MET = load_metrics_with_bayesian(AGG, SIM_DIR)
+PUB_SURF = load_surface_with_bayesian(AGG, SIM_DIR)
 CORR_MET = COMP_MET = CORR_REP = COMP_REP = None
+
+# Bayesian competitor benchmarks whose availability may vary on unrun designs
+# (e.g., D_contamination or pending LongBet extended shards).
+OPTIONAL_BENCHMARKS = {"bdid", "longbet"}
 
 
 def _read_ete(directory: str, name: str) -> pd.DataFrame:
@@ -231,13 +239,17 @@ ALL_METHODS = [("DiD-BCF", "plain"),
                ("Gardner (did2s)", "did2s"),
                ("DoubleML DR-DiD", "doubleml"),
                ("Synthetic DiD", "synthdid"),
-               ("grf-DiD (Wang)", "wang")]
+               ("grf-DiD (Wang)", "wang"),
+               ("Chib--Shimizu BDID", "bdid"),
+               ("LongBet", "longbet")]
 ES_METHODS = [("DiD-BCF", "plain"),
               ("TWFE", "twfe"),
               ("Callaway--Sant'Anna", "did_dr"),
               ("Gardner (did2s)", "did2s"),
               ("DoubleML DR-DiD", "doubleml"),
-              ("grf-DiD (Wang)", "wang")]
+              ("grf-DiD (Wang)", "wang"),
+              ("Chib--Shimizu BDID", "bdid"),
+              ("LongBet", "longbet")]
 ATT_METHODS = ALL_METHODS
 GATT_METHODS = ALL_METHODS
 
@@ -258,6 +270,8 @@ def tab_null():
         for d in (1, 2, 3):
             for lab, pub_method in method_sets[et]:
                 m = pub_row("B1_null", pub_method, d, 200, et, eid)
+                if m is None and pub_method in OPTIONAL_BENCHMARKS:
+                    continue
                 assert m is not None, ("null", pub_method, d, et)
                 cells = [d, m["bias"], sd_err_of(m["bias"], m["rmse"]),
                          m["cover90"], m["cover95"], m["reject05"],
@@ -267,8 +281,8 @@ def tab_null():
         body.append(r"\addlinespace")
     head = (r"Estimator & $d$ & Bias & SD(err) & Cov.90 & Cov.95 & "
             r"Size (5\%) & MCSE \\")
-    notes = (r"\emph{Note.} $n=200$. DiD-BCF and TWFE use 200 replications "
-             r"at each degree; the remaining benchmark estimators use 100 replications. "
+    notes = (r"\emph{Note.} $n=200$. DiD-BCF, TWFE, Chib--Shimizu BDID, and LongBet use 200 replications "
+             r"at each degree; the remaining frequentist benchmark estimators use 100 replications. "
              r"MCSE is the Monte-Carlo standard error of the rejection "
              r"rate. A nominal 5\% test has rejection probability 0.05.")
     longtable(TAB / "tab_null.tex", "lr" + "r" * 6,
@@ -290,6 +304,8 @@ def tab_sweep():
         for lab, pub_method in SWEEP_METHODS:
             ns = [N for N in SWEEP_NS_BENCH
                   if pub_row(s, pub_method, 1, N, "GATT", "g=4_t=4") is not None]
+            if not ns:
+                continue
             for N in ns:
                 m = pub_row(s, pub_method, 1, N, "GATT", "g=4_t=4")
                 assert m is not None, (s, pub_method, N)
@@ -317,10 +333,15 @@ def tab_sweep_deg():
         body.append(r"\multicolumn{9}{l}{" + it + r"} \\")
         for lab, pub_method in SWEEP_METHODS:
             ns = [N for N in SWEEP_NS_BENCH
-                  if pub_row(s, pub_method, 2, N, "GATT", "g=4_t=4") is not None]
+                  if (pub_row(s, pub_method, 2, N, "GATT", "g=4_t=4") is not None
+                      or pub_row(s, pub_method, 3, N, "GATT", "g=4_t=4") is not None)]
+            if not ns:
+                continue
             for N in ns:
                 for d in (2, 3):
                     m = pub_row(s, pub_method, d, N, "GATT", "g=4_t=4")
+                    if m is None and pub_method in OPTIONAL_BENCHMARKS:
+                        continue
                     assert m is not None, (s, pub_method, d, N)
                     cells = [N, d, m["bias"],
                              sd_err_of(m["bias"], m["rmse"]), m["rmse"],
@@ -432,6 +453,8 @@ def tab_surface():
         for d in (1, 2, 3):
             for lab, meth in order:
                 m = pub_row_surface(s, meth, d)
+                if m is None and meth in OPTIONAL_BENCHMARKS:
+                    continue
                 assert m is not None, (s, meth, d)
                 body.append(
                     f"\\quad {lab} & {d} & "
@@ -446,12 +469,12 @@ def tab_surface():
               r"effect over the treated observations, averaged across replications "
               r"(Monte-Carlo SD of the within-replication RMSE in parentheses).",
               "tab:surface", head, body,
-              r"\emph{Note.} $n=200$, 100 replications. Estimators that produce "
+              r"\emph{Note.} $n=200$, 100 replications. Frequentist estimators that produce "
               r"only cell-level effects have their $\mathrm{GATT}(g,t)$ (or "
               r"event-study, or overall ATT) estimate broadcast to every treated "
-              r"observation in the cell, which is the natural best case for a "
-              r"homogeneous-effect estimator. Cov.95 is \emph{pointwise} coverage "
-              r"of the individual effect.")
+              r"observation in the cell, whereas DiD-BCF, Chib--Shimizu BDID, and LongBet "
+              r"produce individual-level post-treatment effect draws. Cov.95 is "
+              r"\emph{pointwise} coverage of the individual effect.")
 
 
 def pub_row_surface(setting, method, degree):
@@ -467,10 +490,7 @@ def pub_row_surface(setting, method, degree):
 
 def tab_smalln_surface():
     NS = [50, 100, 200]
-    order = [("DiD-BCF", "plain"),
-             ("TWFE", "twfe"), ("Callaway--Sant'Anna", "did_dr"),
-             ("Gardner (did2s)", "did2s"), ("DoubleML DR-DiD", "doubleml"),
-             ("Synthetic DiD", "synthdid"), ("grf-DiD (Wang)", "wang")]
+    order = ALL_METHODS
     lines = [r"\begin{table}[htbp]", r"\centering", r"\scriptsize",
              r"\setlength{\tabcolsep}{4pt}",
              r"\caption{Individual-level CATT surface at the small-panel end of the "
@@ -511,11 +531,11 @@ def tab_smalln_surface():
             first = False
         lines.append(r"\addlinespace")
     lines += [r"\bottomrule", r"\end{tabular}",
-              r"\par\smallskip\footnotesize \emph{Note.} Every estimator other "
-              r"than DiD-BCF reports a single number per cohort-time cell, so "
-              r"its surface is that number broadcast to the individuals in the "
-              r"cell; the comparison measures what is lost by not modelling "
-              r"individual heterogeneity.",
+              r"\par\smallskip\footnotesize \emph{Note.} Frequentist benchmark "
+              r"estimators report a single number per cohort-time cell (broadcast "
+              r"to the individuals in the cell), whereas DiD-BCF, Chib--Shimizu "
+              r"BDID, and LongBet produce individual-level post-treatment effect "
+              r"draws.",
               r"\end{table}"]
     (TAB / "tab_smalln_surface.tex").write_text("\n".join(lines) + "\n")
     print("  -> tab_smalln_surface.tex")
@@ -624,15 +644,20 @@ def tab_staggered_es():
                       ("D_contamination", "Staggered adoption (amplified dynamics)")):
         body.append(r"\multicolumn{7}{l}{\textit{" + slabel + r"}} \\")
         for meth, pub_method in ES_METHODS:
+            emitted = False
             for k in (0, 1, 2, 3):
                 m = pub_row(s, pub_method, 1, 200, "ES", f"k={k}")
+                if m is None and pub_method in OPTIONAL_BENCHMARKS:
+                    continue
                 assert m is not None, (s, pub_method, k)
                 cells = [k, m["mean_true"], m["bias"],
                          sd_err_of(m["bias"], m["rmse"]), m["rmse"], m["cover95"]]
                 body.append("\\quad " + meth + " & " +
                             " & ".join([str(cells[0])] + [f3(c) for c in cells[1:]])
                             + r" \\")
-            body.append(r"\addlinespace[2pt]")
+                emitted = True
+            if emitted:
+                body.append(r"\addlinespace[2pt]")
         body.append(r"\addlinespace")
     body.append(r"\addlinespace")
     head = (r"Estimator & $k$ & True ATT($k$) & Bias & SD(err) & RMSE & Cov.95 \\")
@@ -653,7 +678,10 @@ def tab_staggered_es():
 def tab_staggered_gatt():
     order = [("DiD-BCF", "plain"),
              ("Callaway--Sant'Anna", "did_dr"),
-             ("DoubleML DR-DiD", "doubleml"), ("grf-DiD (Wang)", "wang")]
+             ("DoubleML DR-DiD", "doubleml"),
+             ("grf-DiD (Wang)", "wang"),
+             ("Chib--Shimizu BDID", "bdid"),
+             ("LongBet", "longbet")]
     body = []
     for s, slabel in (("D_staggered", "Staggered adoption (baseline dynamics)"),
                       ("D_contamination", "Staggered adoption (amplified dynamics)")):
@@ -665,6 +693,8 @@ def tab_staggered_gatt():
                               & (PUB_MET["linearity_degree"] == d)
                               & (PUB_MET["estimand_type"] == "GATT")]
                 vals = [r.to_dict() for _, r in sub.iterrows()]
+                if len(vals) == 0 and pub_method in OPTIONAL_BENCHMARKS:
+                    continue
                 assert len(vals) == 9, (s, pub_method, d, len(vals))
                 n = len(vals)
                 mean_true = float(np.mean([v["mean_true"] for v in vals]))
@@ -692,7 +722,10 @@ def tab_staggered_gatt():
 def tab_staggered_cells():
     order = [("DiD-BCF", "plain"),
              ("Callaway--Sant'Anna", "did_dr"),
-             ("DoubleML DR-DiD", "doubleml"), ("grf-DiD (Wang)", "wang")]
+             ("DoubleML DR-DiD", "doubleml"),
+             ("grf-DiD (Wang)", "wang"),
+             ("Chib--Shimizu BDID", "bdid"),
+             ("LongBet", "longbet")]
     body = []
     cells = [((4, 4), 0), ((5, 5), 0), ((6, 6), 0),
              ((4, 5), 1), ((5, 6), 1), ((6, 7), 1),
@@ -706,6 +739,8 @@ def tab_staggered_cells():
             for lab, pub_method in order:
                 m = pub_row(s, pub_method, 1, 200, "GATT",
                             f"g={g}_t={t}")
+                if m is None and pub_method in OPTIONAL_BENCHMARKS:
+                    continue
                 assert m is not None, (s, pub_method, g, t)
                 cells_out = [g, t, k, m["mean_true"], m["bias"], m["rmse"],
                              m["cover95"]]
@@ -735,10 +770,13 @@ def tab_staggered_deg():
                       ("D_contamination", "Staggered adoption (amplified dynamics)")):
         body.append(r"\multicolumn{8}{l}{\textit{" + slabel + r"}} \\")
         for meth, pub_method in ES_METHODS:
+            emitted = False
             for d in (2, 3):
                 for k in (0, 1, 2, 3):
                     m = pub_row(s, pub_method, d, 200, "ES",
                                 f"k={k}")
+                    if m is None and pub_method in OPTIONAL_BENCHMARKS:
+                        continue
                     assert m is not None, (s, pub_method, d, k)
                     cells = [d, k, m["mean_true"], m["bias"],
                              sd_err_of(m["bias"], m["rmse"]), m["rmse"],
@@ -746,7 +784,9 @@ def tab_staggered_deg():
                     body.append("\\quad " + meth + " & " +
                                 " & ".join([str(cells[0]), str(cells[1])]
                                            + [f3(c) for c in cells[2:]]) + r" \\")
-            body.append(r"\addlinespace[2pt]")
+                    emitted = True
+            if emitted:
+                body.append(r"\addlinespace[2pt]")
         body.append(r"\addlinespace")
     head = (r"Estimator & $d$ & $k$ & True ATT($k$) & Bias & SD(err) & RMSE & "
             r"Cov.95 \\")
@@ -855,7 +895,7 @@ def tab_pretrend(degree, fname):
     print("  ->", fname)
 
 
-def main(include_historical=False, out_dir=None, mirror_jbes=False):
+def main(include_historical=False, out_dir=None, mirror_jbes=False, mirror_revised=False):
     global TAB
     if out_dir is not None:
         TAB = Path(out_dir).expanduser().resolve()
@@ -866,6 +906,7 @@ def main(include_historical=False, out_dir=None, mirror_jbes=False):
         "tab_smalln_surface.tex", "tab_surface.tex", "tab_bacon.tex",
         "tab_staggered.tex", "tab_staggered_gatt.tex",
         "tab_staggered_cells.tex", "tab_staggered_deg.tex",
+        "tab_staggered_main.tex",
     ]
     tab_b1("ATT", "ATT", "tab_b1_att.tex", "tab:b1att",
            "Decomposed Monte-Carlo metrics for the overall ATT on the "
@@ -881,22 +922,28 @@ def main(include_historical=False, out_dir=None, mirror_jbes=False):
     tab_smalln_surface()
     tab_surface()
     tab_bacon()
+    tab_staggered_main()
     tab_staggered_es()
     tab_staggered_gatt()
     tab_staggered_cells()
     tab_staggered_deg()
     if include_historical:
         _load_ete()
-        tab_staggered_main()
         tab_pretrend(1, "tab_pretrend.tex")
         tab_pretrend(3, "tab_pretrend_d3.tex")
-        generated += ["tab_staggered_main.tex", "tab_pretrend.tex", "tab_pretrend_d3.tex"]
+        generated += ["tab_pretrend.tex", "tab_pretrend_d3.tex"]
     if mirror_jbes:
         jbes_tab = JBES / "sim_tables"
         jbes_tab.mkdir(parents=True, exist_ok=True)
         for fname in generated:
             shutil.copy2(TAB / fname, jbes_tab / fname)
             print("  -> mirrored", jbes_tab / fname)
+    if mirror_revised:
+        rev_tab = REVISED / "sim_tables"
+        rev_tab.mkdir(parents=True, exist_ok=True)
+        for fname in generated:
+            shutil.copy2(TAB / fname, rev_tab / fname)
+            print("  -> mirrored", rev_tab / fname)
 
 
 if __name__ == "__main__":
@@ -907,5 +954,8 @@ if __name__ == "__main__":
     parser.add_argument("--include-historical", action="store_true")
     parser.add_argument("--mirror-jbes", action="store_true",
                         help="Also copy generated tables into ../JBES_Submission/sim_tables/")
+    parser.add_argument("--mirror-revised", action="store_true",
+                        help="Also copy generated tables into ../Revised_Submission/sim_tables/")
     args = parser.parse_args()
-    main(args.include_historical, out_dir=args.out_dir, mirror_jbes=args.mirror_jbes)
+    main(args.include_historical, out_dir=args.out_dir,
+         mirror_jbes=args.mirror_jbes, mirror_revised=args.mirror_revised)

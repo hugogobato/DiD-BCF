@@ -200,13 +200,13 @@ def make_figure(met, surf, path, degree=1):
             ax.set_yscale("log")
         if col == "cover95":
             ax.axhline(0.95, color="#8a8a85", linewidth=1.0, linestyle=(0, (1, 2)))
-            ax.set_ylim(0.5, 1.05)
+            ax.set_ylim(-0.03, 1.05)
     handles, labels = axes[0].get_legend_handles_labels()
     h2, l2 = axes[2].get_legend_handles_labels()
     for h, l in zip(h2, l2):
         if l not in labels:
             handles.append(h); labels.append(l)
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
                bbox_to_anchor=(0.5, -0.15))
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")

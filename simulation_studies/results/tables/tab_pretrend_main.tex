@@ -1,29 +1,29 @@
 \begin{table}[htbp]
 \centering\spacingset{1}\small
-\caption{Empirical rejection percentages for the pre-treatment implications of $H_0$: conditional parallel trends, at nominal 5\% level and $d=1$. Each available entry uses 200 replications. CS denotes Callaway--Sant'Anna; NA denotes an unavailable subgroup test, rather than zero rejection. TWFE is evaluated on an independent set of 200 replications.}
+\caption{Empirical rejection percentages for the pre-treatment implications of $H_0$: conditional parallel trends, at nominal 5\% level and $d=1$. Each available entry uses 200 replications. CS denotes Callaway--Sant'Anna and BDID denotes Chib--Shimizu BDID; NA denotes an unavailable test, rather than zero rejection. LongBet relies on sequential ignorability rather than parallel trends and structurally constrains pre-treatment effects to zero ($S_{it}=0 \implies \tau_{it}\equiv 0$), so it has no pre-trend placebo estimand (NA). TWFE is evaluated on an independent set of 200 replications.}
 \label{tab:pretrend_main}
 \setlength{\tabcolsep}{3pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrrrrrr}
 \toprule
-Scenario & DiD-BCF & \shortstack{TWFE\\event study} & \shortstack{Synthetic\\DiD} & CS & did2s & DoubleML & grf-DiD \\
+Scenario & DiD-BCF & \shortstack{TWFE\\event study} & \shortstack{Synthetic\\DiD} & CS & did2s & DoubleML & grf-DiD & BDID & LongBet \\
 \midrule
-\multicolumn{8}{l}{\textit{A. Size under parallel trends (slope rule)}} \\
-Unconditional PT & 4.0 & 4.5 & 0.0 & 5.0 & 4.5 & 4.0 & 5.0 \\
-Conditional PT only & 8.0 & 75.5 & 5.5 & 7.0 & 75.0 & 5.5 & 10.0 \\
+\multicolumn{10}{l}{\textit{A. Size under parallel trends (slope rule)}} \\
+Unconditional PT & 4.0 & 4.5 & 0.0 & 5.0 & 4.5 & 4.0 & 5.0 & 4.5 & NA \\
+Conditional PT only & 8.0 & 75.5 & 5.5 & 7.0 & 75.0 & 5.5 & 10.0 & 77.0 & NA \\
 \midrule
-\multicolumn{8}{l}{\textit{B. Power against linear trends (slope rule)}} \\
-Slope 0.00 & 4.0 & 4.5 & 0.0 & 5.0 & 4.5 & 4.0 & 5.0 \\
-Slope 0.05 & 20.5 & 10.0 & 0.0 & 9.0 & 9.5 & 8.5 & 8.5 \\
-Slope 0.10 & 52.5 & 25.0 & 0.5 & 32.0 & 24.0 & 18.0 & 28.5 \\
-Slope 0.20 & 93.0 & 70.0 & 17.0 & 83.0 & 70.0 & 54.0 & 79.5 \\
-Slope 0.40 & 100.0 & 100.0 & 85.0 & 100.0 & 100.0 & 98.5 & 100.0 \\
+\multicolumn{10}{l}{\textit{B. Power against linear trends (slope rule)}} \\
+Slope 0.00 & 4.0 & 4.5 & 0.0 & 5.0 & 4.5 & 4.0 & 5.0 & 4.5 & NA \\
+Slope 0.05 & 20.5 & 10.0 & 0.0 & 9.0 & 9.5 & 8.5 & 8.5 & 9.5 & NA \\
+Slope 0.10 & 52.5 & 25.0 & 0.5 & 32.0 & 24.0 & 18.0 & 28.5 & 24.0 & NA \\
+Slope 0.20 & 93.0 & 70.0 & 17.0 & 83.0 & 70.0 & 54.0 & 79.5 & 69.0 & NA \\
+Slope 0.40 & 100.0 & 100.0 & 85.0 & 100.0 & 100.0 & 98.5 & 100.0 & 100.0 & NA \\
 \midrule
-\multicolumn{8}{l}{\textit{C. Cancelling subgroup trends ($X_1$ contrast rule)}} \\
-No violation & 0.5 & NA & 0.0 & 5.0 & 5.5 & 3.0 & 4.0 \\
-Slopes $\pm 0.10$ & 3.0 & NA & 3.5 & 32.0 & 23.5 & 11.5 & 27.5 \\
-Slopes $\pm 0.20$ & 52.5 & NA & 30.0 & 74.5 & 66.5 & 35.5 & 70.0 \\
-Slopes $\pm 0.40$ & 100.0 & NA & 91.5 & 100.0 & 100.0 & 93.5 & 100.0 \\
+\multicolumn{10}{l}{\textit{C. Cancelling subgroup trends ($X_1$ contrast rule)}} \\
+No violation & 0.5 & NA & 0.0 & 5.0 & 5.5 & 3.0 & 4.0 & 6.0 & NA \\
+Slopes $\pm 0.10$ & 3.0 & NA & 3.5 & 32.0 & 23.5 & 11.5 & 27.5 & 23.0 & NA \\
+Slopes $\pm 0.20$ & 52.5 & NA & 30.0 & 74.5 & 66.5 & 35.5 & 70.0 & 65.0 & NA \\
+Slopes $\pm 0.40$ & 100.0 & NA & 91.5 & 100.0 & 100.0 & 93.5 & 100.0 & 100.0 & NA \\
 \bottomrule
 \end{tabular}}
 \end{table}

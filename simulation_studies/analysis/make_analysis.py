@@ -338,7 +338,7 @@ def fig_sweep():
                         xytext=(2, 4), fontsize=7.5, color="#52514e")
             ax.set_ylim(-0.03, 1.05)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
                bbox_to_anchor=(0.5, -0.15))
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "fig_sweep.pdf"), bbox_inches="tight")
@@ -365,7 +365,7 @@ def fig_sqrtn():
         ax.set_ylabel(r"SD of $\sqrt{N}(\hat\theta-\theta)$")
         ax.set_title(s.replace("_", " "), fontsize=9, loc="left")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
                bbox_to_anchor=(0.5, -0.16))
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "fig_sqrtn.pdf"), bbox_inches="tight")
@@ -456,7 +456,7 @@ def fig_surface():
     ax.set_xticks(xs)
     ax.set_xticklabels([s.replace("_", "\n") for s in scens], fontsize=8)
     ax.set_ylabel("CATT-surface RMSE")
-    ax.legend(fontsize=7.5, ncol=4, loc="upper left")
+    ax.legend(fontsize=7.2, ncol=5, loc="upper left")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "fig_surface.pdf"), bbox_inches="tight")
     plt.close(fig)
@@ -617,7 +617,7 @@ def fig_es_methods():
         ax.set_ylabel("mean estimate")
         ax.set_xticks(sorted(sub.kk.unique()))
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
                bbox_to_anchor=(0.5, -0.16))
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "fig_es_methods.pdf"), bbox_inches="tight")
@@ -675,7 +675,7 @@ def fig_es_bias():
     hb, lb = axes[0, 0].get_legend_handles_labels()
     i = lb.index(PLAINLABEL["twfe"])
     handles, labels = handles + [hb[i]], labels + [lb[i]]
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8,
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8,
                bbox_to_anchor=(0.5, -0.11))
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "fig_es_bias.pdf"), bbox_inches="tight")

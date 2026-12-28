@@ -70,6 +70,24 @@ Estimator & $d$ & $k$ & True ATT($k$) & Bias & SD(err) & RMSE & Cov.95 \\
 \quad grf-DiD (Wang) & 3 & 2 & 6.091 & 0.015 & 0.212 & 0.213 & 0.980 \\
 \quad grf-DiD (Wang) & 3 & 3 & 6.020 & -0.036 & 0.318 & 0.320 & 1.000 \\
 \addlinespace[2pt]
+\quad Chib--Shimizu BDID & 2 & 0 & 4.072 & -0.017 & 0.138 & 0.139 & 0.930 \\
+\quad Chib--Shimizu BDID & 2 & 1 & 5.701 & -0.027 & 0.169 & 0.171 & 0.930 \\
+\quad Chib--Shimizu BDID & 2 & 2 & 6.102 & -0.014 & 0.232 & 0.233 & 0.930 \\
+\quad Chib--Shimizu BDID & 2 & 3 & 6.046 & -0.058 & 0.363 & 0.367 & 0.920 \\
+\quad Chib--Shimizu BDID & 3 & 0 & 4.050 & -0.017 & 0.139 & 0.140 & 0.970 \\
+\quad Chib--Shimizu BDID & 3 & 1 & 5.670 & -0.024 & 0.169 & 0.171 & 0.990 \\
+\quad Chib--Shimizu BDID & 3 & 2 & 6.091 & -0.012 & 0.234 & 0.234 & 0.970 \\
+\quad Chib--Shimizu BDID & 3 & 3 & 6.020 & -0.056 & 0.362 & 0.367 & 0.920 \\
+\addlinespace[2pt]
+\quad LongBet & 2 & 0 & 4.072 & 0.040 & 0.123 & 0.129 & 0.800 \\
+\quad LongBet & 2 & 1 & 5.701 & -0.096 & 0.140 & 0.169 & 0.750 \\
+\quad LongBet & 2 & 2 & 6.102 & -0.128 & 0.183 & 0.223 & 0.820 \\
+\quad LongBet & 2 & 3 & 6.046 & -0.273 & 0.275 & 0.388 & 0.660 \\
+\quad LongBet & 3 & 0 & 4.050 & 0.055 & 0.129 & 0.140 & 0.780 \\
+\quad LongBet & 3 & 1 & 5.670 & -0.077 & 0.153 & 0.172 & 0.780 \\
+\quad LongBet & 3 & 2 & 6.091 & -0.095 & 0.226 & 0.245 & 0.810 \\
+\quad LongBet & 3 & 3 & 6.020 & -0.221 & 0.312 & 0.382 & 0.760 \\
+\addlinespace[2pt]
 \addlinespace
 \multicolumn{8}{l}{\textit{Staggered adoption (amplified dynamics)}} \\
 \quad DiD-BCF & 2 & 0 & 5.389 & 0.140 & 0.119 & 0.184 & 0.750 \\
@@ -130,4 +148,3 @@ Estimator & $d$ & $k$ & True ATT($k$) & Bias & SD(err) & RMSE & Cov.95 \\
 \end{longtable}
 \noindent \emph{Note.} The $d=1$ counterpart is Table \ref{tab:staggered}. TWFE uses no covariates, so its entries are invariant to $d$ by construction; at $d=3$ the treatment-effect surface itself becomes quadratic, so the true ATT($k$) path changes as well.\par\vspace{6pt}
 }
-

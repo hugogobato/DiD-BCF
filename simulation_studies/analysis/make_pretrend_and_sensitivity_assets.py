@@ -33,6 +33,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+HERE = Path(__file__).resolve().parent
+SIM_DIR = HERE.parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from style import load_pretrend_with_bayesian  # noqa: E402
+
 
 EXPECTED_FULL_COUNT = 9227
 EXPECTED_REPS = 200
@@ -105,10 +111,20 @@ SCENARIO_LABELS = {
     "het040": ("Cancelling heterogeneity 0.40", "Heterogeneous, aggregate cancels"),
 }
 
-PRETREND_METHODS = ("repaired", "twfe", "synthdid", "did_dr", "did2s", "doubleml", "wang")
+PRETREND_METHODS = (
+    "repaired", "twfe", "synthdid", "did_dr", "did2s", "doubleml", "wang",
+    "bdid", "longbet",
+)
+# Methods with empirical pre-trend simulation rows in pretrend_summary.csv + BDID.
+# LongBet relies on sequential ignorability rather than parallel trends and
+# structurally sets pre-treatment effects to zero, so it is rendered as NA.
+PRETREND_DATA_METHODS = (
+    "repaired", "twfe", "synthdid", "did_dr", "did2s", "doubleml", "wang", "bdid",
+)
 PRETREND_HEADERS = (
     "DiD-BCF", r"\shortstack{TWFE\\event study}",
     r"\shortstack{Synthetic\\DiD}", "CS", "did2s", "DoubleML", "grf-DiD",
+    "BDID", "LongBet",
 )
 
 
@@ -142,6 +158,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--mirror-jbes", action="store_true",
         help="Also copy generated assets to ../JBES_Submission/sim_{tables,figures}/.",
+    )
+    parser.add_argument(
+        "--mirror-revised", action="store_true",
+        help="Also copy generated assets to ../Revised_Submission/sim_{tables,figures}/.",
     )
     parser.add_argument(
         "--pretrend-only", action="store_true",
@@ -253,7 +273,7 @@ def read_inputs(input_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFra
         if not path.is_file():
             raise AssetError(f"Missing {label} CSV: {path}")
     try:
-        summary = pd.read_csv(paths["pretrend_summary"])
+        summary = load_pretrend_with_bayesian(input_dir, SIM_DIR)
         profiles = pd.read_csv(paths["pretrend_profiles"])
         prior = pd.read_csv(paths["prior_sensitivity"])
     except Exception as exc:  # pandas reports parser, encoding, and I/O failures here.
@@ -275,7 +295,7 @@ def _require_columns(frame: pd.DataFrame, required: set[str], name: str) -> None
 
 def method_kind(value: Any) -> str:
     name = _normal(value)
-    if name in {"synthdid", "diddr", "did2s", "doubleml", "wang"}:
+    if name in {"synthdid", "diddr", "did2s", "doubleml", "wang", "bdid", "longbet"}:
         return {"diddr": "did_dr"}.get(name, name)
     if "twfe" in name or name in {"placebo", "marginalplacebo", "twfeeventstudy"}:
         return "twfe"
@@ -389,7 +409,7 @@ def prepare_pretrend(summary: pd.DataFrame) -> pd.DataFrame:
     frame["method_kind"] = frame["method"].map(method_kind)
     frame["scenario_kind"] = frame["setting"].map(scenario_kind)
     frame = frame[frame["linearity_degree"].isin((1.0, 3.0))].copy()
-    frame = frame[frame["method_kind"].isin((*PRETREND_METHODS, "reference_fold"))].copy()
+    frame = frame[frame["method_kind"].isin((*PRETREND_DATA_METHODS, "reference_fold"))].copy()
     if frame.empty:
         raise AssetError("pretrend_summary.csv has no degree-1 or degree-3 rows.")
     if set(frame["scenario_kind"].unique()) != set(SCENARIO_ORDER):
@@ -412,7 +432,7 @@ def prepare_pretrend(summary: pd.DataFrame) -> pd.DataFrame:
             raise AssetError(f"pretrend_summary.csv is missing degree {int(degree)}.")
         for scenario in SCENARIO_ORDER:
             rows = subset[subset["scenario_kind"] == scenario]
-            for required_method in (*PRETREND_METHODS, "reference_fold"):
+            for required_method in (*PRETREND_DATA_METHODS, "reference_fold"):
                 selected = rows[rows["method_kind"] == required_method]
                 if len(selected) != 1:
                     raise AssetError(
@@ -524,9 +544,10 @@ def get_row(frame: pd.DataFrame, degree: float, scenario: str, method: str) -> p
 
 
 def make_supplement_table(frame: pd.DataFrame, degree: float) -> str:
+    colspec = "l" + "r" * len(PRETREND_METHODS)
     lines = [
         r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{lrrrrrrr}",
+        rf"\begin{{tabular}}{{{colspec}}}",
         r"\toprule",
         "Scenario & " + " & ".join(PRETREND_HEADERS) + r" \\",
         r"\midrule",
@@ -535,6 +556,9 @@ def make_supplement_table(frame: pd.DataFrame, degree: float) -> str:
         label = SCENARIO_LABELS[scenario][0]
         cells = [label]
         for method in PRETREND_METHODS:
+            if method == "longbet":
+                cells.append("NA / NA / NA")
+                continue
             row = get_row(frame, degree, scenario, method)
             cells.append(" / ".join(rejection_percent(row, metric)
                                     for metric in ("slope", "subgroup", "anyk")))
@@ -569,22 +593,27 @@ def make_main_pretrend_table(frame: pd.DataFrame) -> str:
             ("hold", "No violation"), ("het010", r"Slopes $\pm 0.10$"),
             ("het020", r"Slopes $\pm 0.20$"), ("het040", r"Slopes $\pm 0.40$")]),
     ]
+    ncols = 1 + len(PRETREND_METHODS)
+    colspec = "l" + "r" * len(PRETREND_METHODS)
     lines = [
         r"\begin{table}[htbp]",
         r"\centering\spacingset{1}\small",
-        r"\caption{Empirical rejection percentages for the pre-treatment implications of $H_0$: conditional parallel trends, at nominal 5\% level and $d=1$. Each available entry uses 200 replications. CS denotes Callaway--Sant'Anna; NA denotes an unavailable subgroup test, rather than zero rejection. TWFE is evaluated on an independent set of 200 replications.}",
+        r"\caption{Empirical rejection percentages for the pre-treatment implications of $H_0$: conditional parallel trends, at nominal 5\% level and $d=1$. Each available entry uses 200 replications. CS denotes Callaway--Sant'Anna and BDID denotes Chib--Shimizu BDID; NA denotes an unavailable test, rather than zero rejection. LongBet relies on sequential ignorability rather than parallel trends and structurally constrains pre-treatment effects to zero ($S_{it}=0 \implies \tau_{it}\equiv 0$), so it has no pre-trend placebo estimand (NA). TWFE is evaluated on an independent set of 200 replications.}",
         r"\label{tab:pretrend_main}",
         r"\setlength{\tabcolsep}{3pt}",
         r"\resizebox{\linewidth}{!}{%",
-        r"\begin{tabular}{lrrrrrrr}",
+        rf"\begin{{tabular}}{{{colspec}}}",
         r"\toprule",
         "Scenario & " + " & ".join(PRETREND_HEADERS) + r" \\",
     ]
     for title, metric, scenarios in blocks:
-        lines.extend((r"\midrule", r"\multicolumn{8}{l}{\textit{" + title + r"}} \\"))
+        lines.extend((r"\midrule", rf"\multicolumn{{{ncols}}}{{l}}{{\textit{{{title}}}}} \\"))
         for scenario, label in scenarios:
             cells = [label]
             for method in PRETREND_METHODS:
+                if method == "longbet":
+                    cells.append("NA")
+                    continue
                 row = get_row(frame, 1.0, scenario, method)
                 if row[f"{metric}_n"] not in (0, EXPECTED_REPS):
                     raise AssetError("Main pre-trend table requires 200 replications per available entry.")
@@ -886,9 +915,10 @@ def build_artifacts(
     prior: pd.DataFrame,
     out_tables: Path,
     out_figures: Path,
-    jbes_root: Path | None = None,
+    mirror_roots: Iterable[Path] = (),
 ) -> dict[Path, bytes]:
-    artifacts = build_pretrend_tables(summary, out_tables, jbes_root)
+    mirror_roots = list(mirror_roots)
+    artifacts = build_pretrend_tables(summary, out_tables, mirror_roots)
     table_assets = {
         "tab_prior_sensitivity.tex": make_prior_table(prior),
     }
@@ -897,11 +927,8 @@ def build_artifacts(
         "fig_pretrend_d3.pdf": make_pretrend_figure(summary, profiles, 3.0),
         "fig_prior_sensitivity.pdf": make_prior_figure(prior),
     }
-    tab_dirs = [out_tables]
-    fig_dirs = [out_figures]
-    if jbes_root is not None:
-        tab_dirs.append(jbes_root / "sim_tables")
-        fig_dirs.append(jbes_root / "sim_figures")
+    tab_dirs = [out_tables] + [root / "sim_tables" for root in mirror_roots]
+    fig_dirs = [out_figures] + [root / "sim_figures" for root in mirror_roots]
     for directory in tab_dirs:
         for name, content in table_assets.items():
             artifacts[directory / name] = content.encode("utf-8")
@@ -914,16 +941,14 @@ def build_artifacts(
 def build_pretrend_tables(
     summary: pd.DataFrame,
     out_tables: Path,
-    jbes_root: Path | None = None,
+    mirror_roots: Iterable[Path] = (),
 ) -> dict[Path, bytes]:
     tables = {
         "tab_pretrend.tex": make_supplement_table(summary, 1.0),
         "tab_pretrend_d3.tex": make_supplement_table(summary, 3.0),
         "tab_pretrend_main.tex": make_main_pretrend_table(summary),
     }
-    dirs = [out_tables]
-    if jbes_root is not None:
-        dirs.append(jbes_root / "sim_tables")
+    dirs = [out_tables] + [root / "sim_tables" for root in mirror_roots]
     return {
         directory / name: content.encode("utf-8")
         for directory in dirs
@@ -937,13 +962,17 @@ def main() -> int:
     out_tables = args.out_tables.expanduser().resolve()
     out_figures = args.out_figures.expanduser().resolve()
     repo_root = Path(__file__).resolve().parents[2]
-    jbes_root = (repo_root.parent / "JBES_Submission") if args.mirror_jbes else None
+    mirror_roots: list[Path] = []
+    if args.mirror_jbes:
+        mirror_roots.append(repo_root.parent / "JBES_Submission")
+    if args.mirror_revised:
+        mirror_roots.append(repo_root.parent / "Revised_Submission")
     try:
         if args.pretrend_only:
             validate_provenance(input_dir / "provenance.json")
-            summary_raw = pd.read_csv(input_dir / "pretrend_summary.csv")
+            summary_raw = load_pretrend_with_bayesian(input_dir, SIM_DIR)
             _require_columns(summary_raw, SUMMARY_COLUMNS, "pretrend_summary.csv")
-            artifacts = build_pretrend_tables(prepare_pretrend(summary_raw), out_tables, jbes_root)
+            artifacts = build_pretrend_tables(prepare_pretrend(summary_raw), out_tables, mirror_roots)
             for path, content in artifacts.items():
                 atomic_write(path, content)
             print(f"Validated provenance and wrote {len(artifacts)} pre-trend table files.")
@@ -952,7 +981,7 @@ def main() -> int:
         summary = prepare_pretrend(summary_raw)
         profiles = prepare_profiles(profiles_raw)
         prior = prepare_prior(prior_raw)
-        artifacts = build_artifacts(summary, profiles, prior, out_tables, out_figures, jbes_root)
+        artifacts = build_artifacts(summary, profiles, prior, out_tables, out_figures, mirror_roots)
         for path, content in artifacts.items():
             atomic_write(path, content)
     except AssetError as exc:

@@ -33,19 +33,29 @@ ROOT = HERE.parent
 RES = ROOT / "results"
 sys.path.insert(0, str(ROOT))
 
-from style import COLOR, MARKER, DASH, PLAINLABEL  # noqa: E402
+from style import (  # noqa: E402
+    COLOR,
+    MARKER,
+    DASH,
+    PLAINLABEL,
+    load_metrics_with_bayesian,
+    load_surface_with_bayesian,
+)
 from did_bcf_revision.config import N_SWEEP  # noqa: E402
 
 AGG = RES / "aggregated"
 JBES = ROOT.parent.parent / "JBES_Submission"
+REVISED = ROOT.parent.parent / "Revised_Submission"
 SIMFIG = RES / "figures"
 
-PUB_MET = pd.read_csv(AGG / "metrics_all.csv")
-PUB_SURF = pd.read_csv(AGG / "surface_all.csv")
+PUB_MET = load_metrics_with_bayesian(AGG, ROOT)
+PUB_SURF = load_surface_with_bayesian(AGG, ROOT)
 
 PLAINLABEL["plain"] = "DiD-BCF"
-METHOD_ORDER = ["plain", "twfe", "synthdid", "did_dr", "did2s", "doubleml", "wang"]
-LINE_METHOD_ORDER = ["plain", "twfe", "did_dr", "did2s", "doubleml", "synthdid", "wang"]
+METHOD_ORDER = ["plain", "twfe", "synthdid", "did_dr", "did2s",
+                "doubleml", "wang", "bdid", "longbet"]
+LINE_METHOD_ORDER = ["plain", "twfe", "did_dr", "did2s",
+                     "doubleml", "synthdid", "wang", "bdid", "longbet"]
 
 
 def _wilson_band(p: float = 0.95, n: int = 100, z: float = 1.95996) -> tuple[float, float]:
@@ -56,10 +66,10 @@ def _wilson_band(p: float = 0.95, n: int = 100, z: float = 1.95996) -> tuple[flo
 
 
 def _lollipop_panel(ax, scenarios, methods, val_fn, ylab, title, ylim=None,
-                    is_coverage=False, cap_annotations=None):
+                    is_coverage=False, cap_annotations=None,
+                    width: float = 0.80, markersize: float = 5.4):
     n_scen = len(scenarios)
     n_meth = len(methods)
-    width = 0.76
     offsets = np.linspace(-width / 2, width / 2, n_meth)
     xs = np.arange(n_scen)
 
@@ -70,6 +80,7 @@ def _lollipop_panel(ax, scenarios, methods, val_fn, ylab, title, ylim=None,
                    label="Nominal 95%", zorder=1)
 
     baseline_y = 0.0 if not is_coverage else (ylim[0] if ylim else 0.0)
+    capped_per_scen = {i: 0 for i in range(n_scen)}
     for j, m in enumerate(methods):
         x_pos = xs + offsets[j]
         vals = [val_fn(s, m) for s in scenarios]
@@ -80,20 +91,28 @@ def _lollipop_panel(ax, scenarios, methods, val_fn, ylab, title, ylim=None,
             v_plot = v
             if ylim is not None and v > ylim[1]:
                 v_plot = ylim[1] * 0.96
+                tier = capped_per_scen[i]
+                capped_per_scen[i] += 1
+                y_off = -9 - 9 * (tier % 2)
                 ax.annotate(f"{v:.2f}", (x_pos[i], v_plot),
-                            textcoords="offset points", xytext=(0, -10),
-                            ha="center", va="top", fontsize=6.8,
-                            fontweight="bold", color=COLOR[m])
+                            textcoords="offset points", xytext=(0, y_off),
+                            ha="center", va="top", fontsize=6.2,
+                            fontweight="bold", color=COLOR[m],
+                            bbox=dict(boxstyle="round,pad=0.12", fc="white",
+                                      ec="none", alpha=0.75))
             ax.vlines(x_pos[i], baseline_y, v_plot, color=COLOR[m],
-                      alpha=0.35, linewidth=1.3, zorder=2)
+                      alpha=0.35, linewidth=1.2, zorder=2)
+            ms = markersize + 1.4 if MARKER[m] == "*" else markersize
+            mew = 0.0 if MARKER[m] in ("*", "X", "P") else 0.35
             ax.plot(x_pos[i], v_plot, marker=MARKER[m], color=COLOR[m],
-                    markersize=6.2, linestyle="none",
+                    markersize=ms, linestyle="none",
+                    markeredgecolor="white", markeredgewidth=mew,
                     label=PLAINLABEL[m] if not labeled else "_nolegend_",
                     zorder=3)
             labeled = True
 
     ax.set_xticks(xs)
-    ax.set_xticklabels([lbl for _, lbl in scenarios], fontsize=8.2)
+    ax.set_xticklabels([lbl for _, lbl in scenarios], fontsize=8.0)
     ax.set_ylabel(ylab, fontsize=8.8)
     ax.set_title(title, fontsize=9.2, fontweight="bold", pad=6)
     if ylim is not None:
@@ -123,16 +142,16 @@ def make_fig_canonical_benchmarks():
             return float(r[col].iloc[0]) if len(r) else np.nan
         return _fn
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.8, 3.35))
+    fig, axes = plt.subplots(1, 3, figsize=(12.2, 3.55))
     _lollipop_panel(axes[0], scenarios, METHOD_ORDER, get_val(1, "rmse"),
                     "Pooled ATT RMSE", "(a) Pooled ATT Accuracy (RMSE, d=1)",
-                    ylim=(0.0, 0.65))
+                    ylim=(0.0, 0.68))
     _lollipop_panel(axes[1], scenarios, METHOD_ORDER, get_val(3, "rmse"),
                     "Pooled ATT RMSE", "(b) Pooled ATT Accuracy (RMSE, d=3)",
-                    ylim=(0.0, 0.65))
+                    ylim=(0.0, 0.68))
     _lollipop_panel(axes[2], scenarios, METHOD_ORDER, get_val(1, "cover95"),
                     "Empirical 95% Coverage", "(c) Pooled ATT Calibration (95% Cov., d=1)",
-                    ylim=(0.20, 1.05), is_coverage=True)
+                    ylim=(-0.03, 1.05), is_coverage=True)
 
     handles, labels = axes[2].get_legend_handles_labels()
     # Reorder so Nominal 95% is at the end
@@ -140,9 +159,9 @@ def make_fig_canonical_benchmarks():
     other_idx = [i for i, l in enumerate(labels) if "Nominal" not in l]
     order = other_idx + nom_idx
     fig.legend([handles[i] for i in order], [labels[i] for i in order],
-               loc="lower center", ncol=4, fontsize=8.2, frameon=True,
+               loc="lower center", ncol=5, fontsize=8.0, frameon=True,
                facecolor="#fafafa", edgecolor="#dcdcdc",
-               bbox_to_anchor=(0.5, -0.18))
+               bbox_to_anchor=(0.5, -0.17))
     fig.tight_layout()
     out = SIMFIG / "fig_canonical_benchmarks.pdf"
     fig.savefig(out, bbox_inches="tight")
@@ -159,7 +178,7 @@ def make_fig_sweep_main():
                   & (PUB_MET["N"].isin(NS))].copy()
     sub["sd_err"] = np.sqrt(np.clip(sub["rmse"] ** 2 - sub["bias"] ** 2, 0, None))
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.3))
+    fig, axes = plt.subplots(1, 3, figsize=(12.0, 3.45))
     panels = [
         ("abs_bias", "GATT(4,4) |bias|", "(a) GATT(4,4) Absolute Bias (d=1)", True),
         ("sd_err", "GATT(4,4) Error SD", "(b) GATT(4,4) Error SD (d=1)", True),
@@ -171,13 +190,13 @@ def make_fig_sweep_main():
             if blk.empty:
                 continue
             ax.plot(blk["N"], blk[col], DASH[m], color=COLOR[m], marker=MARKER[m],
-                    markersize=5.5, linewidth=1.6, label=PLAINLABEL[m],
-                    markeredgecolor="white", markeredgewidth=0.5)
+                    markersize=5.4, linewidth=1.55, label=PLAINLABEL[m],
+                    markeredgecolor="white", markeredgewidth=0.45)
         ax.set_xscale("log", base=2)
         ax.set_xticks(NS)
         ax.set_xticklabels([str(n) for n in NS])
-        ax.set_xlabel("panel size $N$")
-        ax.set_ylabel(ylab)
+        ax.set_xlabel("Panel size $N$ (units)", fontsize=8.8)
+        ax.set_ylabel(ylab, fontsize=8.8)
         ax.set_title(title, fontsize=9.2, fontweight="bold", pad=6)
         if logy:
             ax.set_yscale("log")
@@ -197,16 +216,16 @@ def make_fig_sweep_main():
             ax.axhspan(lo, hi, color="#e6e6e6", alpha=0.8, zorder=0)
             ax.axhline(0.95, color="#333333", linewidth=1.1, linestyle="--",
                        label="Nominal 95%", zorder=1)
-            ax.set_ylim(0.50, 1.05)
+            ax.set_ylim(-0.03, 1.05)
 
     handles, labels = axes[2].get_legend_handles_labels()
     nom_idx = [i for i, l in enumerate(labels) if "Nominal" in l]
     other_idx = [i for i, l in enumerate(labels) if "Nominal" not in l]
     order = other_idx + nom_idx
     fig.legend([handles[i] for i in order], [labels[i] for i in order],
-               loc="lower center", ncol=4, fontsize=8.2, frameon=True,
+               loc="lower center", ncol=5, fontsize=8.0, frameon=True,
                facecolor="#fafafa", edgecolor="#dcdcdc",
-               bbox_to_anchor=(0.5, -0.18))
+               bbox_to_anchor=(0.5, -0.17))
     fig.tight_layout()
     out = SIMFIG / "fig_sweep_main.pdf"
     fig.savefig(out, bbox_inches="tight")
@@ -226,7 +245,7 @@ def make_fig_staggered_main():
                       & (PUB_MET["linearity_degree"] == 1)
                       & (PUB_MET["N"] == 200)].copy()
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.8, 3.4))
+    fig, axes = plt.subplots(1, 3, figsize=(12.4, 3.55))
 
     # Panel (a): Event-study bias of ATT(k)
     ax = axes[0]
@@ -239,11 +258,11 @@ def make_fig_staggered_main():
         if blk.empty:
             continue
         ax.plot(blk["kk"], blk["bias"], DASH[m], color=COLOR[m],
-                marker=MARKER[m], markersize=5.5, linewidth=1.5,
-                label=PLAINLABEL[m], markeredgecolor="white", markeredgewidth=0.5)
+                marker=MARKER[m], markersize=5.4, linewidth=1.5,
+                label=PLAINLABEL[m], markeredgecolor="white", markeredgewidth=0.45)
     ax.set_xticks([0, 1, 2, 3])
     ax.set_xticklabels(["$k=0$", "$k=1$", "$k=2$", "$k=3$"])
-    ax.set_xlabel("Event Time $k$", fontsize=8.8)
+    ax.set_xlabel("Event Time $k$ (periods)", fontsize=8.8)
     ax.set_ylabel("Bias of ATT($k$)", fontsize=8.8)
     ax.set_title("(a) Event-Study Bias of ATT($k$) (d=1)", fontsize=9.2,
                  fontweight="bold", pad=6)
@@ -277,23 +296,29 @@ def make_fig_staggered_main():
 
     _lollipop_panel(axes[1], scen_tuples, METHOD_ORDER, _wrap("rmse"),
                     "RMSE", "(b) Staggered Accuracy (RMSE, d=1)",
-                    ylim=(0.0, 0.82))
+                    ylim=(0.0, 0.82), width=0.80, markersize=4.8)
     _lollipop_panel(axes[2], scen_tuples, METHOD_ORDER, _wrap("cover95"),
                     "Empirical 95% Coverage", "(c) Staggered Calibration (95% Cov., d=1)",
-                    ylim=(0.0, 1.05), is_coverage=True)
+                    ylim=(-0.03, 1.05), is_coverage=True, width=0.80, markersize=4.8)
 
-    # Build combined legend including True ATT(k), all 7 methods, and Nominal 95%
+    # Build combined legend including Zero Bias, all 9 methods, and Nominal 95%
     h0, l0 = axes[0].get_legend_handles_labels()
     h2, l2 = axes[2].get_legend_handles_labels()
-    handles = [h0[0]]  # True ATT(k)
+    handles = [h0[0]]  # Zero Bias
     labels = [l0[0]]
+    nom_h, nom_l = [], []
     for h, l in zip(h2, l2):
-        if l not in labels:
+        if "Nominal" in l:
+            nom_h.append(h)
+            nom_l.append(l)
+        elif l not in labels:
             handles.append(h)
             labels.append(l)
-    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8.0,
+    handles.extend(nom_h)
+    labels.extend(nom_l)
+    fig.legend(handles, labels, loc="lower center", ncol=6, fontsize=7.8,
                frameon=True, facecolor="#fafafa", edgecolor="#dcdcdc",
-               bbox_to_anchor=(0.5, -0.18))
+               bbox_to_anchor=(0.5, -0.17))
     fig.tight_layout()
     out = SIMFIG / "fig_staggered_main.pdf"
     fig.savefig(out, bbox_inches="tight")
@@ -312,7 +337,7 @@ def make_fig_smalln_main():
                           & (PUB_SURF["linearity_degree"] == 1)
                           & (PUB_SURF["N"].isin(NS))]
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.8, 3.4))
+    fig, axes = plt.subplots(1, 3, figsize=(12.4, 3.55))
 
     # Panel (a): Pooled ATT RMSE across N (d=1)
     ax = axes[0]
@@ -321,14 +346,14 @@ def make_fig_smalln_main():
         if blk.empty:
             continue
         ax.plot(blk["N"], blk["rmse"], DASH[m], color=COLOR[m], marker=MARKER[m],
-                markersize=5.5, linewidth=1.6, label=PLAINLABEL[m],
-                markeredgecolor="white", markeredgewidth=0.5)
+                markersize=5.4, linewidth=1.55, label=PLAINLABEL[m],
+                markeredgecolor="white", markeredgewidth=0.45)
     ax.set_xscale("log", base=2)
     ax.set_xticks(NS)
     ax.set_xticklabels([str(n) for n in NS])
     ax.set_yscale("log")
-    ax.set_xlabel("panel size $N$")
-    ax.set_ylabel("Pooled ATT RMSE")
+    ax.set_xlabel("Panel size $N$ (units)", fontsize=8.8)
+    ax.set_ylabel("Pooled ATT RMSE", fontsize=8.8)
     ax.set_title("(a) Pooled ATT RMSE vs. N (d=1)", fontsize=9.2,
                  fontweight="bold", pad=6)
 
@@ -339,14 +364,14 @@ def make_fig_smalln_main():
         if blk.empty:
             continue
         ax.plot(blk["N"], blk["surf_rmse_mean"], DASH[m], color=COLOR[m],
-                marker=MARKER[m], markersize=5.5, linewidth=1.6,
-                label=PLAINLABEL[m], markeredgecolor="white", markeredgewidth=0.5)
+                marker=MARKER[m], markersize=5.4, linewidth=1.55,
+                label=PLAINLABEL[m], markeredgecolor="white", markeredgewidth=0.45)
     ax.set_xscale("log", base=2)
     ax.set_xticks(NS)
     ax.set_xticklabels([str(n) for n in NS])
     ax.set_yscale("log")
-    ax.set_xlabel("panel size $N$")
-    ax.set_ylabel("CATT-Surface RMSE")
+    ax.set_xlabel("Panel size $N$ (units)", fontsize=8.8)
+    ax.set_ylabel("CATT-Surface RMSE", fontsize=8.8)
     ax.set_title("(b) CATT-Surface RMSE vs. N (d=1)", fontsize=9.2,
                  fontweight="bold", pad=6)
 
@@ -369,12 +394,12 @@ def make_fig_smalln_main():
 
     _lollipop_panel(axes[2], c_cols, METHOD_ORDER, get_surf_val,
                     "CATT-Surface RMSE", "(c) CATT-Surface RMSE (d=1, 2, 3; N=200)",
-                    ylim=(0.0, 3.1))
+                    ylim=(0.0, 3.1), width=0.80, markersize=4.8)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8.2,
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8.0,
                frameon=True, facecolor="#fafafa", edgecolor="#dcdcdc",
-               bbox_to_anchor=(0.5, -0.18))
+               bbox_to_anchor=(0.5, -0.17))
     fig.tight_layout()
     out = SIMFIG / "fig_smalln_main.pdf"
     fig.savefig(out, bbox_inches="tight")
@@ -393,6 +418,10 @@ def main() -> None:
         "--mirror-jbes", action="store_true",
         help="Also copy generated PDFs into ../JBES_Submission/sim_figures/.",
     )
+    parser.add_argument(
+        "--mirror-revised", action="store_true",
+        help="Also copy generated PDFs into ../Revised_Submission/sim_figures/.",
+    )
     args = parser.parse_args()
     SIMFIG = args.out_dir.expanduser().resolve()
     SIMFIG.mkdir(parents=True, exist_ok=True)
@@ -400,17 +429,24 @@ def main() -> None:
     make_fig_sweep_main()
     make_fig_staggered_main()
     make_fig_smalln_main()
+    fig_names = (
+        "fig_canonical_benchmarks.pdf",
+        "fig_sweep_main.pdf",
+        "fig_staggered_main.pdf",
+        "fig_smalln_main.pdf",
+    )
     if args.mirror_jbes:
         jbes_fig = JBES / "sim_figures"
         jbes_fig.mkdir(parents=True, exist_ok=True)
-        for name in (
-            "fig_canonical_benchmarks.pdf",
-            "fig_sweep_main.pdf",
-            "fig_staggered_main.pdf",
-            "fig_smalln_main.pdf",
-        ):
+        for name in fig_names:
             shutil.copy2(SIMFIG / name, jbes_fig / name)
             print("  -> mirrored", jbes_fig / name)
+    if args.mirror_revised:
+        rev_fig = REVISED / "sim_figures"
+        rev_fig.mkdir(parents=True, exist_ok=True)
+        for name in fig_names:
+            shutil.copy2(SIMFIG / name, rev_fig / name)
+            print("  -> mirrored", rev_fig / name)
 
 
 if __name__ == "__main__":

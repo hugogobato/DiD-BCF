@@ -46,6 +46,16 @@ Estimator & $k$ & True ATT($k$) & Bias & SD(err) & RMSE & Cov.95 \\
 \quad grf-DiD (Wang) & 2 & 6.102 & 0.004 & 0.217 & 0.217 & 0.980 \\
 \quad grf-DiD (Wang) & 3 & 6.046 & -0.059 & 0.319 & 0.324 & 0.980 \\
 \addlinespace[2pt]
+\quad Chib--Shimizu BDID & 0 & 4.072 & -0.016 & 0.139 & 0.140 & 0.930 \\
+\quad Chib--Shimizu BDID & 1 & 5.701 & -0.027 & 0.168 & 0.170 & 0.960 \\
+\quad Chib--Shimizu BDID & 2 & 6.102 & -0.013 & 0.236 & 0.236 & 0.940 \\
+\quad Chib--Shimizu BDID & 3 & 6.046 & -0.057 & 0.366 & 0.371 & 0.920 \\
+\addlinespace[2pt]
+\quad LongBet & 0 & 4.072 & 0.036 & 0.120 & 0.125 & 0.790 \\
+\quad LongBet & 1 & 5.701 & -0.086 & 0.133 & 0.159 & 0.840 \\
+\quad LongBet & 2 & 6.102 & -0.109 & 0.170 & 0.202 & 0.830 \\
+\quad LongBet & 3 & 6.046 & -0.261 & 0.233 & 0.350 & 0.720 \\
+\addlinespace[2pt]
 \addlinespace
 \multicolumn{7}{l}{\textit{Staggered adoption (amplified dynamics)}} \\
 \quad DiD-BCF & 0 & 5.389 & 0.135 & 0.117 & 0.179 & 0.810 \\
@@ -83,4 +93,3 @@ Estimator & $k$ & True ATT($k$) & Bias & SD(err) & RMSE & Cov.95 \\
 \end{longtable}
 \noindent \emph{Note.} The true effect grows with exposure $k$ and differs across cohorts, so ATT($k$) is not constant. For Callaway--Sant'Anna and DoubleML DR-DiD, event-study targets are obtained via dynamic aggregation across $(g,t)$ cells; for grf-DiD (Wang), doubly-robust cell scores are aggregated by event time $k=t-g$ with unit-clustered standard errors. Disaggregated $(g,t)$ summaries are reported in Tables \ref{tab:staggered_gatt} and \ref{tab:staggeredcells}, and nonlinear degrees in Table \ref{tab:staggereddeg}.\par\vspace{6pt}
 }
-

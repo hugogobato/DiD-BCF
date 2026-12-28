@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering\spacingset{1}\scriptsize
+\caption{MPDTA minimum-wage effect sensitivity across DiD-BCF effect-forest shrinkage priors (all specifications include county random intercepts and 100 effect trees). Overall ATT and county-population tercile GATEs are reported on the percentage scale ($100[\exp(\tau)-1]$) with 95\% equal-tailed credible intervals; pairwise contrasts (High minus Medium tercile, and Cohort 2004 Large minus Small split at $\texttt{lpop}=3.2578$) are reported on the log-employment scale.}
+\label{tab:mpdta_effect_prior_sensitivity}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Prior specification & Overall ATT (\%) & Small tercile (\%) & Medium tercile (\%) & High tercile (\%) & High $-$ Medium (log) & Cohort 2004: L $-$ S (log) \\
+\midrule
+Default ($\alpha_\tau=0.25, \beta_\tau=3$, fixed) & $-4.65\%$ ($[-7.43, -1.87]$) & $-4.52\%$ ($[-8.62, -0.54]$) & $-5.67\%$ ($[-9.02, -2.48]$) & $-3.52\%$ ($[-7.08, +0.66]$) & $+0.023$ ($[-0.009, +0.071]$) & $+0.022$ ($[-0.015, +0.070]$) \\
+Moderate ($\alpha_\tau=0.50, \beta_\tau=2$, fixed) & $-4.78\%$ ($[-7.54, -2.09]$) & $-5.09\%$ ($[-9.16, -1.05]$) & $-5.81\%$ ($[-9.16, -2.53]$) & $-3.32\%$ ($[-7.04, +0.76]$) & $+0.026$ ($[-0.015, +0.074]$) & $+0.033$ ($[-0.017, +0.097]$) \\
+Adaptive ($\alpha_\tau=0.50, \beta_\tau=2$, IG leaf) & $-4.75\%$ ($[-7.49, -1.99]$) & $-4.90\%$ ($[-8.96, -0.65]$) & $-5.99\%$ ($[-9.38, -2.65]$) & $-3.14\%$ ($[-7.03, +0.95]$) & $+0.030$ ($[-0.014, +0.078]$) & $+0.029$ ($[-0.027, +0.091]$) \\
+Weak ($\alpha_\tau=0.95, \beta_\tau=2$, IG leaf) & $-4.78\%$ ($[-7.33, -1.95]$) & $-5.28\%$ ($[-9.87, -0.77]$) & $-6.19\%$ ($[-9.43, -2.70]$) & $-2.72\%$ ($[-6.60, +1.53]$) & $+0.036$ ($[-0.012, +0.087]$) & $+0.050$ ($[-0.025, +0.149]$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
