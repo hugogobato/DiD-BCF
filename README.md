@@ -8,7 +8,7 @@ Official code, simulation benchmarks, empirical application, and reproducible re
 
 $$f(g, t, x) = a(g, x) + b(t, x) + \mathbf{1}\{t \ge g\}\,\bigl[\tau_{\mathrm{glb}} + \tau_{\mathrm{forest}}(g, k, x)\bigr], \qquad k = t - g.$$
 
-All **14,327 planned final DiD-BCF fits** (5,100 main simulation fits and 9,227 pre-trend diagnostic, post-treatment violation, noise-prior sensitivity, and minimum-wage application fits), **300 sensitivity fits** under amplified staggered dynamics, **16,000 DoubleML pre-trend subgroup fits**, and all R/Python benchmark suites are complete. Every table and figure in the manuscript can be reproduced directly from committed summary files without rerunning MCMC.
+All **14,327 planned final DiD-BCF fits** (5,100 main simulation fits and 9,227 pre-trend diagnostic, post-treatment violation, noise-prior sensitivity, and minimum-wage application fits), **300 sensitivity fits** under amplified staggered dynamics, **16,000 DoubleML pre-trend subgroup fits**, **1,700 Chib–Shimizu BDID fits** (1,500 main + 200 $(X_1, X_4)$ stratification sensitivity fits), **1,500 official LongBet fits**, **7 `mpdta` effect-forest shrinkage sensitivity & comparator fits**, and all R/Python benchmark suites are complete. Every table and figure in the revised manuscript can be reproduced directly from committed summary files without rerunning MCMC.
 
 ---
 
@@ -94,8 +94,10 @@ Every section, table, and figure in the manuscript (`main.tex` and `supplementar
 | **Figure 2** (Sec. 5.2) | Sample-size scaling of $\mathrm{GATT}(4,4)$ across $n \in \{50, \dots, 800\}$ ($d=1$) | [`make_main_figures.py`](simulation_studies/analysis/make_main_figures.py), [`metrics_all.csv`](simulation_studies/results/aggregated/metrics_all.csv) | [`fig_sweep_main.pdf`](simulation_studies/results/figures/fig_sweep_main.pdf) |
 | **Figure 3** (Sec. 5.3) | Staggered adoption: event-study bias, RMSE, and 95% coverage ($d=1$) | [`make_main_figures.py`](simulation_studies/analysis/make_main_figures.py), [`metrics_all.csv`](simulation_studies/results/aggregated/metrics_all.csv) | [`fig_staggered_main.pdf`](simulation_studies/results/figures/fig_staggered_main.pdf) |
 | **Figure 4** (Sec. 5.4) | Small-panel scaling and individual $\mathrm{CATT}$ surface RMSE across $n$ and $d$ | [`make_main_figures.py`](simulation_studies/analysis/make_main_figures.py), [`surface_all.csv`](simulation_studies/results/aggregated/surface_all.csv) | [`fig_smalln_main.pdf`](simulation_studies/results/figures/fig_smalln_main.pdf) |
-| **Table 1** (Sec. 5.6) | Pre-trend diagnostic rejection rates across methods ($d=1$) | [`make_pretrend_and_sensitivity_assets.py`](simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py), [`pretrend_summary.csv`](simulation_studies/results/aggregated/pretrend_summary.csv) | [`tab_pretrend_main.tex`](simulation_studies/results/tables/tab_pretrend_main.tex) |
-| **Section 6, Figure 5** | U.S. county minimum-wage application (`mpdta`), CATT KDE and population terciles | [`integrate_application.py`](simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/analysis/integrate_application.py), [`empirical_application/`](empirical_application/) | [`fig_mpdta_gate_kde.pdf`](empirical_application/results/fig_mpdta_gate_kde.pdf) |
+| **Figure 5 & Table 1** (Sec. 5.5) | Head-to-head Bayesian competitor comparison: DiD-BCF vs. Chib–Shimizu BDID and LongBet ($d=1,3$) | [`make_bayesian_competitors_assets.py`](simulation_studies/analysis/make_bayesian_competitors_assets.py), [`chib_shimizu_bdid/results/`](simulation_studies/benchmarks/chib_shimizu_bdid/results/), [`longbet/results/`](simulation_studies/benchmarks/longbet/results/) | [`fig_bayesian_competitors.pdf`](simulation_studies/results/figures/fig_bayesian_competitors.pdf), [`tab_bayesian_competitors.tex`](simulation_studies/results/tables/tab_bayesian_competitors.tex) |
+| **Table 2** (Sec. 5.7) | Pre-trend diagnostic rejection rates across methods ($d=1$) | [`make_pretrend_and_sensitivity_assets.py`](simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py), [`pretrend_summary.csv`](simulation_studies/results/aggregated/pretrend_summary.csv) | [`tab_pretrend_main.tex`](simulation_studies/results/tables/tab_pretrend_main.tex) |
+| **Section 6, Figure 6** | U.S. county minimum-wage application (`mpdta`), CATT KDE and population terciles | [`integrate_application.py`](simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/analysis/integrate_application.py), [`empirical_application/`](empirical_application/) | [`fig_mpdta_gate_kde.pdf`](empirical_application/results/fig_mpdta_gate_kde.pdf) |
+| **Section 6.1, Table 3 & Figure 7** | `mpdta` effect-forest shrinkage sensitivity and cohort-2004 reconciliation (DiD-BCF vs. BDID vs. LongBet) | [`run_effect_prior_and_chib_shimizu_comparison.py`](empirical_application/run_effect_prior_and_chib_shimizu_comparison.py), [`make_revised_application_assets.py`](empirical_application/make_revised_application_assets.py) | [`tab_application_effect_prior_and_comparators.tex`](empirical_application/tables/tab_application_effect_prior_and_comparators.tex), [`fig_mpdta_reconciliation.pdf`](empirical_application/results/fig_mpdta_reconciliation.pdf) |
 
 ### Supplementary Material
 
@@ -109,8 +111,9 @@ Every section, table, and figure in the manuscript (`main.tex` and `supplementar
 | **Tables S11–S12, Fig. S7** (Sec. S6.5) | Small panels ($n=50, 100$) average effects and CATT surface recovery ($d=1$) | [`make_simulation_tables.py`](simulation_studies/analysis/make_simulation_tables.py), [`make_supplement_figures.py`](simulation_studies/analysis/make_supplement_figures.py) | [`tab_smalln.tex`](simulation_studies/results/tables/tab_smalln.tex), [`tab_smalln_surface.tex`](simulation_studies/results/tables/tab_smalln_surface.tex), [`fig_smalln.pdf`](simulation_studies/results/figures/fig_smalln.pdf) |
 | **Tables S13–S14, Figs. S8–S9** (Sec. S6.6) | Pre-trend diagnostic full 10-design matrix and lead profiles ($d=1$ and $d=3$) | [`make_pretrend_and_sensitivity_assets.py`](simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py) | [`tab_pretrend.tex`](simulation_studies/results/tables/tab_pretrend.tex), [`tab_pretrend_d3.tex`](simulation_studies/results/tables/tab_pretrend_d3.tex), [`fig_pretrend.pdf`](simulation_studies/results/figures/fig_pretrend.pdf), [`fig_pretrend_d3.pdf`](simulation_studies/results/figures/fig_pretrend_d3.pdf) |
 | **Table S15, Fig. S10** (Sec. S6.7) | Simulation working-error prior rate sensitivity ($\beta_\sigma \in \{0.1, 1, 10\}$) | [`make_pretrend_and_sensitivity_assets.py`](simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py) | [`tab_prior_sensitivity.tex`](simulation_studies/results/tables/tab_prior_sensitivity.tex), [`fig_prior_sensitivity.pdf`](simulation_studies/results/figures/fig_prior_sensitivity.pdf) |
-| **Tables S16–S18** (Sec. S6.8) | Empirical application (`mpdta`) estimates, prior sensitivity, pre-trend diagnostics | [`integrate_application.py`](simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/analysis/integrate_application.py) | [`tab_application_*.tex`](empirical_application/tables/) |
-| **Table S19, Figs. S11–S12** (Sec. S6.9) | Conditional CATT surface accuracy across canonical designs and sample sizes | [`make_simulation_tables.py`](simulation_studies/analysis/make_simulation_tables.py), [`make_supplement_figures.py`](simulation_studies/analysis/make_supplement_figures.py) | [`tab_surface.tex`](simulation_studies/results/tables/tab_surface.tex), [`fig_surface.pdf`](simulation_studies/results/figures/fig_surface.pdf), [`fig_surface_sweep.pdf`](simulation_studies/results/figures/fig_surface_sweep.pdf) |
+| **Tables S16–S20** (Sec. S6.8) | Empirical application (`mpdta`) estimates, variance & effect-forest prior sensitivity, pre-trend diagnostics, and 14-cell cohort-stratum reconciliation | [`integrate_application.py`](simulation_studies/didbcf_campaigns/pretrend_sensitivity_and_application/analysis/integrate_application.py), [`make_revised_application_assets.py`](empirical_application/make_revised_application_assets.py) | [`tab_application_*.tex`](empirical_application/tables/) |
+| **Tables S21–S22** (Sec. S6.9) | Full Bayesian competitor benchmarks (BDID & LongBet vs. DiD-BCF across $d \in \{1,2,3\}$ and all 9 staggered cells) | [`make_bayesian_competitors_assets.py`](simulation_studies/analysis/make_bayesian_competitors_assets.py) | [`tab_bayesian_competitors_full.tex`](simulation_studies/results/tables/tab_bayesian_competitors_full.tex), [`tab_bayesian_staggered_cells.tex`](simulation_studies/results/tables/tab_bayesian_staggered_cells.tex) |
+| **Table S23, Figs. S11–S12** (Sec. S6.10) | Conditional CATT surface accuracy across canonical designs and sample sizes | [`make_simulation_tables.py`](simulation_studies/analysis/make_simulation_tables.py), [`make_supplement_figures.py`](simulation_studies/analysis/make_supplement_figures.py) | [`tab_surface.tex`](simulation_studies/results/tables/tab_surface.tex), [`fig_surface.pdf`](simulation_studies/results/figures/fig_surface.pdf), [`fig_surface_sweep.pdf`](simulation_studies/results/figures/fig_surface_sweep.pdf) |
 
 ---
 
@@ -148,7 +151,7 @@ DiD-BCF/
 ├── requirements-paper.txt             # Exact Python dependencies used in final campaigns
 ├── didbcf_structured/                 # Proposed structured DiD-BCF Python package & unit tests
 ├── examples/fit_panel.py              # CLI wrapper to run the verified frozen model on a new panel
-├── empirical_application/             # MPDTA dataset (mpdta.csv), application outputs & tables (S16–S18)
+├── empirical_application/             # MPDTA dataset (mpdta.csv), application outputs, shrinkage sensitivity & tables (S16–S20)
 ├── simulation_studies/
 │   ├── data_generating_processes/     # 19 modular DGP definitions (dgp_<slug>.py)
 │   ├── did_bcf_revision/              # Shared config, pre-trend diagnostic, TWFE & runner modules
@@ -156,7 +159,7 @@ DiD-BCF/
 │   │   ├── canonical_sweep_and_staggered_baseline/   # 5,100 main simulation fits
 │   │   ├── staggered_amplified_dynamics/             # 300 amplified-staggered sensitivity fits
 │   │   └── pretrend_sensitivity_and_application/     # 9,227 diagnostic, sensitivity & app fits
-│   ├── benchmarks/                    # Benchmark workflows (twfe/, r_estimators/, doubleml/, grf_did/)
+│   ├── benchmarks/                    # Benchmark workflows (twfe/, r_estimators/, doubleml/, grf_did/, chib_shimizu_bdid/, longbet/)
 │   ├── analysis/                      # Publication figure/table builders and overlay builders
 │   ├── results/                       # Combined CSV overlays, cell metrics, PDFs & LaTeX tables
 │   ├── scripts/                       # Simulation orchestration, metric aggregation & scaffolding
@@ -175,6 +178,8 @@ python simulation_studies/analysis/make_main_figures.py
 python simulation_studies/analysis/make_supplement_figures.py
 python simulation_studies/analysis/make_pretrend_and_sensitivity_assets.py
 python simulation_studies/analysis/make_simulation_tables.py
+python simulation_studies/analysis/make_bayesian_competitors_assets.py
+python empirical_application/make_revised_application_assets.py
 ```
 
 By default these write into `simulation_studies/results/figures/` and `simulation_studies/results/tables/` (pass `--out-dir PATH` to preview elsewhere; maintainers alongside the LaTeX workspace can pass `--mirror-jbes`). See [`simulation_studies/results/README.md`](simulation_studies/results/README.md) for details on rebuilding result overlays via `overlay_builders/`.
