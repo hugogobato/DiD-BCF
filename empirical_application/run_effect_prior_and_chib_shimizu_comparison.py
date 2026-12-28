@@ -193,83 +193,105 @@ write.table(tau_mat, "{out_csv}", sep = ",", row.names = FALSE, col.names = FALS
         return np.loadtxt(out_csv, delimiter=",")
 
 
-def main():
-    t0 = time.time()
+def _run_didbcf_worker(args: tuple) -> tuple[str, list[dict], list[dict], list[dict], float]:
+    label, eprior_kwargs = args
+    t1 = time.time()
     df = load_mpdta()
     cols = PanelColumns(unit="unit_id", time="time", outcome="Y", cohort="cohort", treated="D")
+    eprior = EFFECT_PRIOR if eprior_kwargs is None else ForestPrior(**eprior_kwargs)
+    model = StructuredDiDBCF(
+        effect_prior=eprior,
+        global_prior=GlobalPrior(sigma2_shape=2.0, sigma2_rate=1.0),
+        rfx="unit",
+    )
+    model.sample(
+        df,
+        covariates=["lpop"],
+        effect_modifiers=["lpop"],
+        cols=cols,
+        effect_by_cohort=True,
+        num_gfr=50,
+        num_burnin=0,
+        num_mcmc=500,
+        keep_every=5,
+        num_chains=3,
+        seed=0,
+    )
+    g, c, cells = extract_summaries(model.df, model.tau_draws, label)
+    return label, g, c, cells, time.time() - t1
 
+
+def _run_bdid_worker(args: tuple) -> tuple[str, list[dict], list[dict], list[dict], float]:
+    pre_pt, label = args
+    t1 = time.time()
+    df = load_mpdta()
+    res_bdid = fit_bdid(
+        df, covariates=["lpop"], strata_mode="lpop_chib_shimizu",
+        unit_col="unit_id", time_col="time", outcome_col="Y", cohort_col="cohort",
+        pre_pt=pre_pt, n_draws=1500, n_burnin=500, thin=2, seed=42,
+    )
+    g, c, cells = extract_summaries(res_bdid["df"], res_bdid["tau_draws"], label)
+    return label, g, c, cells, time.time() - t1
+
+
+def _run_longbet_worker(_: None) -> tuple[str, list[dict], list[dict], list[dict], float]:
+    t1 = time.time()
+    df = load_mpdta()
+    lb_draws = run_longbet_mpdta(df)
+    g, c, cells = extract_summaries(df, lb_draws, "LongBet")
+    return "LongBet", g, c, cells, time.time() - t1
+
+
+def main():
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+
+    t0 = time.time()
     all_gates, all_contrasts, all_cells = [], [], []
 
-    # 1. DiD-BCF across four effect-forest shrinkage priors (unit random intercepts)
-    effect_priors = {
-        "DiD-BCF (Default: a=0.25, b=3, fixed)": EFFECT_PRIOR,
-        "DiD-BCF (Moderate: a=0.50, b=2, fixed)": ForestPrior(
+    didbcf_specs = [
+        ("DiD-BCF (Default: a=0.25, b=3, fixed)", None),
+        ("DiD-BCF (Moderate: a=0.50, b=2, fixed)", dict(
             num_trees=100, alpha=0.50, beta=2.0, max_depth=5,
             sample_leaf_scale=False, leaf_scale_init=1.0 / 100.0, calibration="effect",
-        ),
-        "DiD-BCF (Adaptive: a=0.50, b=2, IG leaf)": ForestPrior(
+        )),
+        ("DiD-BCF (Adaptive: a=0.50, b=2, IG leaf)", dict(
             num_trees=100, alpha=0.50, beta=2.0, max_depth=5,
             sample_leaf_scale=True, leaf_scale_init=1.0 / 100.0,
             leaf_scale_shape=3.0, leaf_scale_rate=1.0 / 100.0, calibration="effect",
-        ),
-        "DiD-BCF (Weak: a=0.95, b=2, IG leaf)": ForestPrior(
+        )),
+        ("DiD-BCF (Weak: a=0.95, b=2, IG leaf)", dict(
             num_trees=100, alpha=0.95, beta=2.0, max_depth=8,
             sample_leaf_scale=True, leaf_scale_init=2.0 / 100.0,
             leaf_scale_shape=3.0, leaf_scale_rate=2.0 / 100.0, calibration="effect",
-        ),
-    }
+        )),
+    ]
+    bdid_specs = [
+        (True, "BDID (G=2, prePT=1)"),
+        (False, "BDID (G=2, prePT=0)"),
+    ]
 
-    for label, eprior in effect_priors.items():
-        t1 = time.time()
-        print(f"[mpdta] Running {label}...", flush=True)
-        model = StructuredDiDBCF(
-            effect_prior=eprior,
-            global_prior=GlobalPrior(sigma2_shape=2.0, sigma2_rate=1.0),
-            rfx="unit",
-        )
-        model.sample(
-            df,
-            covariates=["lpop"],
-            effect_modifiers=["lpop"],
-            cols=cols,
-            effect_by_cohort=True,
-            num_gfr=50,
-            num_burnin=0,
-            num_mcmc=500,
-            keep_every=5,
-            num_chains=3,
-            seed=0,
-        )
-        g, c, cells = extract_summaries(model.df, model.tau_draws, label)
+    print("[mpdta] Launching all 7 models (4 DiD-BCF priors + 2 BDID + LongBet) in parallel across 6 workers...", flush=True)
+    with ProcessPoolExecutor(max_workers=6) as ex:
+        futs = []
+        for sp in didbcf_specs:
+            futs.append(ex.submit(_run_didbcf_worker, sp))
+        for sp in bdid_specs:
+            futs.append(ex.submit(_run_bdid_worker, sp))
+        futs.append(ex.submit(_run_longbet_worker, None))
+
+        results_map = {}
+        for fut in as_completed(futs):
+            label, g, c, cells, dt = fut.result()
+            results_map[label] = (g, c, cells)
+            print(f"  [DONE] {label} in {dt:.1f}s | Overall ATT={g[0]['mean_pct']:+.2f}% [{g[0]['lo95_pct']:+.2f}%, {g[0]['hi95_pct']:+.2f}%]", flush=True)
+
+    # Preserve deterministic model order
+    ordered_labels = [sp[0] for sp in didbcf_specs] + [sp[1] for sp in bdid_specs] + ["LongBet"]
+    for label in ordered_labels:
+        g, c, cells = results_map[label]
         all_gates.extend(g)
         all_contrasts.extend(c)
         all_cells.extend(cells)
-        print(f"  done in {time.time()-t1:.1f}s | Overall ATT={g[0]['mean_pct']:+.2f}% [{g[0]['lo95_pct']:+.2f}%, {g[0]['hi95_pct']:+.2f}%]", flush=True)
-
-    # 2. Chib & Shimizu (2025/2026) BDID (G=2 at lpop=3.2578, prePT=1 and prePT=0)
-    for pre_pt, label in [(True, "BDID (G=2, prePT=1)"), (False, "BDID (G=2, prePT=0)")]:
-        t1 = time.time()
-        print(f"[mpdta] Running {label}...", flush=True)
-        res_bdid = fit_bdid(
-            df, covariates=["lpop"], strata_mode="lpop_chib_shimizu",
-            unit_col="unit_id", time_col="time", outcome_col="Y", cohort_col="cohort",
-            pre_pt=pre_pt, n_draws=1500, n_burnin=500, thin=2, seed=42,
-        )
-        g, c, cells = extract_summaries(res_bdid["df"], res_bdid["tau_draws"], label)
-        all_gates.extend(g)
-        all_contrasts.extend(c)
-        all_cells.extend(cells)
-        print(f"  done in {time.time()-t1:.1f}s | Overall ATT={g[0]['mean_pct']:+.2f}% [{g[0]['lo95_pct']:+.2f}%, {g[0]['hi95_pct']:+.2f}%]", flush=True)
-
-    # 3. Official LongBet on mpdta
-    t1 = time.time()
-    print("[mpdta] Running LongBet...", flush=True)
-    lb_draws = run_longbet_mpdta(df)
-    g, c, cells = extract_summaries(df, lb_draws, "LongBet")
-    all_gates.extend(g)
-    all_contrasts.extend(c)
-    all_cells.extend(cells)
-    print(f"  done in {time.time()-t1:.1f}s | Overall ATT={g[0]['mean_pct']:+.2f}% [{g[0]['lo95_pct']:+.2f}%, {g[0]['hi95_pct']:+.2f}%]", flush=True)
 
     res_dir = HERE / "results"
     res_dir.mkdir(parents=True, exist_ok=True)

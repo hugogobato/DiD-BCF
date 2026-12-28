@@ -1,0 +1,32 @@
+\begin{table}[htbp]
+\centering\spacingset{1}\scriptsize
+\caption{Complete Bayesian competitor benchmark (Chib--Shimizu BDID and LongBet vs.\ DiD-BCF) across all covariate complexity degrees $d\in\{1,2,3\}$ ($n=200$, $R=100$). Reports Pooled ATT Bias, RMSE, and 95\% coverage alongside CATT-surface RMSE and pointwise 95\% coverage.}
+\label{tab:bayesian_competitors_full}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc|rrr|rrr|rrr|rrr}
+\toprule
+ & & \multicolumn{3}{c|}{DiD-BCF} & \multicolumn{3}{c|}{Chib--Shimizu BDID} & \multicolumn{3}{c|}{LongBet} & \multicolumn{3}{c}{CATT Surface RMSE} \\
+Scenario & $d$ & Bias & RMSE & Cov95 & Bias & RMSE & Cov95 & Bias & RMSE & Cov95 & DiD-BCF & BDID & LongBet \\
+\midrule
+Canonical: baseline & 1 & +0.004 & 0.099 & 0.95 & -0.027 & 0.184 & 0.77 & +0.474 & 0.491 & 0.02 & 0.249 & 0.628 & 0.666 \\
+ & 2 & -0.005 & 0.116 & 0.92 & -0.025 & 0.184 & 0.78 & +0.437 & 0.457 & 0.04 & 0.270 & 0.627 & 0.665 \\
+ & 3 & -0.010 & 0.115 & 0.93 & -0.025 & 0.183 & 0.80 & +0.442 & 0.460 & 0.02 & 0.471 & 0.754 & 0.762 \\
+\addlinespace
+Canonical: strong confounder & 1 & -0.001 & 0.099 & 0.98 & -0.037 & 0.184 & 0.83 & +0.578 & 0.594 & 0.03 & 0.244 & 0.623 & 0.819 \\
+ & 2 & -0.007 & 0.107 & 0.95 & -0.036 & 0.185 & 0.82 & +0.606 & 0.627 & 0.03 & 0.266 & 0.623 & 0.854 \\
+ & 3 & -0.013 & 0.108 & 0.94 & -0.035 & 0.184 & 0.83 & +0.593 & 0.611 & 0.01 & 0.435 & 0.749 & 0.920 \\
+\addlinespace
+Canonical: AR(1) serial corr. & 1 & +0.007 & 0.128 & 0.85 & -0.024 & 0.185 & 0.74 & +0.355 & 0.378 & 0.11 & 0.299 & 0.615 & 0.629 \\
+ & 2 & +0.002 & 0.144 & 0.82 & -0.023 & 0.186 & 0.72 & +0.339 & 0.369 & 0.16 & 0.318 & 0.615 & 0.638 \\
+ & 3 & -0.012 & 0.141 & 0.82 & -0.022 & 0.185 & 0.74 & +0.333 & 0.366 & 0.22 & 0.465 & 0.744 & 0.732 \\
+\addlinespace
+Canonical: selection on obs. & 1 & +0.053 & 0.122 & 0.95 & +0.561 & 0.600 & 0.09 & +0.040 & 0.164 & 0.77 & 0.266 & 0.861 & 0.516 \\
+ & 2 & +0.049 & 0.146 & 0.90 & +0.562 & 0.600 & 0.10 & +0.043 & 0.161 & 0.80 & 0.289 & 0.861 & 0.516 \\
+ & 3 & +0.039 & 0.145 & 0.89 & +0.562 & 0.600 & 0.09 & +0.035 & 0.160 & 0.81 & 0.489 & 0.959 & 0.648 \\
+\addlinespace
+Staggered adoption & 1 & -0.033 & 0.112 & 0.96 & -0.024 & 0.169 & 0.86 & -0.073 & 0.136 & 0.91 & 0.674 & 1.040 & 0.793 \\
+ & 2 & -0.040 & 0.120 & 0.94 & -0.025 & 0.168 & 0.86 & -0.080 & 0.150 & 0.82 & 0.702 & 1.037 & 0.816 \\
+ & 3 & -0.075 & 0.147 & 0.90 & -0.024 & 0.169 & 0.87 & -0.056 & 0.161 & 0.84 & 0.890 & 1.318 & 1.050 \\
+\bottomrule
+\end{tabular}}
+\end{table}
