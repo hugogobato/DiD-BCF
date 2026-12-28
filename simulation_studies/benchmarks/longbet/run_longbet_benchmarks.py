@@ -33,15 +33,15 @@ SCENARIOS = [
 DEGREES = (1, 2, 3)
 
 
-def _run_chunk(chunk_id: int, scenario: str, deg: int, reps: list[int], tmp_root: Path) -> Path:
+def _run_chunk(chunk_id: int, scenario: str, deg: int, n_units: int, reps: list[int], tmp_root: Path) -> Path:
     exp = get_experiment(scenario)
     gen = generate_canonical_did if exp.dgp == "canonical" else generate_staggered_did
-    cdir = tmp_root / f"chunk_{chunk_id}_{scenario}_d{deg}"
+    cdir = tmp_root / f"chunk_{chunk_id}_{scenario}_N{n_units}_d{deg}"
     cdir.mkdir(parents=True, exist_ok=True)
 
     manifest_rows = []
     for rep in reps:
-        params = {**exp.dgp_params, "n_units": int(BASE_N), "linearity_degree": int(deg)}
+        params = {**exp.dgp_params, "n_units": int(n_units), "linearity_degree": int(deg)}
         df = gen(seed=int(rep), **params)
         p = cdir / f"rep_{rep}.csv"
         df[["unit_id", "time", "cohort", "D", "treatment_group", "event_time",
@@ -50,7 +50,7 @@ def _run_chunk(chunk_id: int, scenario: str, deg: int, reps: list[int], tmp_root
             "dgp": exp.dgp,
             "setting": scenario,
             "linearity_degree": int(deg),
-            "N": int(BASE_N),
+            "N": int(n_units),
             "rep": int(rep),
             "csv_path": str(p),
         })
@@ -84,12 +84,16 @@ def _run_chunk(chunk_id: int, scenario: str, deg: int, reps: list[int], tmp_root
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reps", type=int, default=100)
+    parser.add_argument("--rep-start", type=int, default=0)
+    parser.add_argument("--rep-end", type=int, default=None)
+    parser.add_argument("--n-units", type=int, default=BASE_N)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--chunk-size", type=int, default=25)
     parser.add_argument("--scenarios", nargs="+", default=SCENARIOS)
     parser.add_argument("--degrees", nargs="+", type=int, default=list(DEGREES))
     args = parser.parse_args()
 
+    rep_end = args.reps if args.rep_end is None else args.rep_end
     out_dir = HERE / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     tmp_root = Path(tempfile.mkdtemp(prefix="longbet_bench_"))
@@ -98,17 +102,18 @@ def main():
     cid = 0
     for scen in args.scenarios:
         for deg in args.degrees:
-            for start in range(0, args.reps, args.chunk_size):
-                reps = list(range(start, min(start + args.chunk_size, args.reps)))
-                chunks.append((cid, scen, deg, reps))
+            for start in range(args.rep_start, rep_end, args.chunk_size):
+                reps = list(range(start, min(start + args.chunk_size, rep_end)))
+                chunks.append((cid, scen, deg, int(args.n_units), reps))
                 cid += 1
 
-    print(f"[LongBet] Launching {len(chunks)} chunks ({len(args.scenarios)*len(args.degrees)*args.reps} fits) across {args.workers} workers...", flush=True)
+    total_fits = len(args.scenarios) * len(args.degrees) * (rep_end - args.rep_start)
+    print(f"[LongBet] Launching {len(chunks)} chunks ({total_fits} fits, N={args.n_units}) across {args.workers} workers...", flush=True)
     t0 = time.time()
     out_files: list[Path] = []
     try:
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
-            futs = {ex.submit(_run_chunk, c[0], c[1], c[2], c[3], tmp_root): c for c in chunks}
+            futs = {ex.submit(_run_chunk, c[0], c[1], c[2], c[3], c[4], tmp_root): c for c in chunks}
             done = 0
             for fut in as_completed(futs):
                 out_files.append(fut.result())
